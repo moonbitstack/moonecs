@@ -1,0 +1,5 @@
+import {
+  "moonbitstack/moonecs",
+}
+
+pkgtype(kind: "executable")

@@ -1,0 +1,57 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonecs/world"
+
+import {
+  "moonbitstack/moonecs/spec",
+  "moonbitstack/moonstl/seq",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) enum Command {
+  SetComponent(@spec.Entity, @spec.ComponentId, String)
+  Despawn(@spec.Entity)
+}
+
+pub struct World {
+  generations : Array[Int32]
+  alive : Array[Bool]
+  free_list : Array[Int32]
+  components : Array[@spec.ComponentMeta]
+  masks : Map[Int32, @seq.BitSet]
+  data : Map[Int32, Map[Int32, String]]
+  changed_tick : Map[Int32, Map[Int32, Int32]]
+  parents : Map[Int32, @spec.Entity]
+  children : Map[Int32, Array[@spec.Entity]]
+  hooks : Map[Int32, Array[(@spec.Entity, @spec.HookEvent) -> Unit]]
+  observers : Array[(String, (@spec.Trigger) -> Unit)]
+  commands : Array[Command]
+  event_log : Array[String]
+  mut tick : Int32
+}
+pub fn World::advance_tick(Self) -> Int32
+pub fn World::changed_since(Self, @spec.Entity, @spec.ComponentId, Int32) -> Bool
+pub fn World::children_of(Self, @spec.Entity) -> Array[@spec.Entity]
+pub fn World::despawn(Self, @spec.Entity) -> Unit
+pub fn World::flush(Self) -> Unit
+pub fn World::get(Self, @spec.Entity, @spec.ComponentId) -> String?
+pub fn World::has(Self, @spec.Entity, @spec.ComponentId) -> Bool
+pub fn World::insert(Self, @spec.Entity, @spec.ComponentId, String) -> Unit
+pub fn World::is_alive(Self, @spec.Entity) -> Bool
+pub fn World::new() -> Self
+pub fn World::observe(Self, String, (@spec.Trigger) -> Unit) -> Unit
+pub fn World::on_hook(Self, @spec.ComponentId, (@spec.Entity, @spec.HookEvent) -> Unit) -> Unit
+pub fn World::parent_of(Self, @spec.Entity) -> @spec.Entity?
+pub fn World::query1(Self, @spec.ComponentId) -> Array[@spec.Entity]
+pub fn World::queue(Self, Command) -> Unit
+pub fn World::register_component(Self, String, storage? : @spec.StorageKind, required? : Array[@spec.ComponentId], default_val? : String) -> @spec.ComponentId
+pub fn World::remove(Self, @spec.Entity, @spec.ComponentId) -> Unit
+pub fn World::set_parent(Self, @spec.Entity, @spec.Entity) -> Unit
+pub fn World::spawn(Self) -> @spec.Entity
+
+// Type aliases
+
+// Traits

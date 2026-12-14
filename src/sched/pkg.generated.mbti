@@ -1,0 +1,32 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonecs/sched"
+
+import {
+  "moonbitstack/moonecs/spec",
+  "moonbitstack/moonecs/world",
+  "moonbitstack/moongraph",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Schedule {
+  systems : Array[SystemEntry]
+}
+pub fn Schedule::add_system(Self, String, @spec.AccessSet, (@world.World) -> Unit, after? : Array[String]) -> Unit
+pub fn Schedule::build_waves(Self) -> Array[Array[String]] raise @moongraph.Refused
+pub fn Schedule::new() -> Self
+pub fn Schedule::run(Self, @world.World) -> Array[Array[String]] raise @moongraph.Refused
+
+pub struct SystemEntry {
+  name : String
+  access : @spec.AccessSet
+  after : Array[String]
+  run_fn : (@world.World) -> Unit
+}
+
+// Type aliases
+
+// Traits

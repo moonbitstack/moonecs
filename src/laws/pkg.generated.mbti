@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonecs/laws"
+
+// Values
+pub fn law_archetype_count_nonneg(Int32) -> Bool
+
+pub fn law_entity_gen_monotone(Int32) -> Bool
+
+pub fn law_relation_parent_not_self(Int32, Int32) -> Bool
+
+pub fn law_schedule_wave_bound(Int32, Int32) -> Bool
+
+pub fn law_slot_index_valid(Int32, Int32) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
