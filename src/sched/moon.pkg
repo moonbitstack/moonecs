@@ -3,4 +3,5 @@ import {
   "moonbitstack/moonecs/world",
   "moonbitstack/moongraph",
   "moonbitstack/moongraph/dag",
+  "moonbitstack/moonsync/par",
 }

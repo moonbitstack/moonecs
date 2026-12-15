@@ -5,6 +5,7 @@ import {
   "moonbitstack/moonecs/spec",
   "moonbitstack/moonecs/world",
   "moonbitstack/moongraph",
+  "moonbitstack/moonsync/par",
 }
 
 // Values
@@ -19,6 +20,7 @@ pub fn Schedule::add_system(Self, String, @spec.AccessSet, (@world.World) -> Uni
 pub fn Schedule::build_waves(Self) -> Array[Array[String]] raise @moongraph.Refused
 pub fn Schedule::new() -> Self
 pub fn Schedule::run(Self, @world.World) -> Array[Array[String]] raise @moongraph.Refused
+pub fn Schedule::run_parallel(Self, @world.World, schedule? : @par.ParSchedule, grain? : Int32) -> Array[Array[String]] raise @moongraph.Refused
 
 pub struct SystemEntry {
   name : String
