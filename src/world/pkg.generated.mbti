@@ -38,6 +38,8 @@ pub fn World::children_of(Self, @spec.Entity) -> Array[@spec.Entity]
 pub fn World::despawn(Self, @spec.Entity) -> Unit
 pub fn World::flush(Self) -> Unit
 pub fn World::get(Self, @spec.Entity, @spec.ComponentId) -> String?
+#alias("_[_]")
+pub fn World::get_at(Self, (@spec.Entity, @spec.ComponentId)) -> String?
 pub fn World::has(Self, @spec.Entity, @spec.ComponentId) -> Bool
 pub fn World::insert(Self, @spec.Entity, @spec.ComponentId, String) -> Unit
 pub fn World::is_alive(Self, @spec.Entity) -> Bool
@@ -49,8 +51,11 @@ pub fn World::query1(Self, @spec.ComponentId) -> Array[@spec.Entity]
 pub fn World::queue(Self, Command) -> Unit
 pub fn World::register_component(Self, String, storage? : @spec.StorageKind, required? : Array[@spec.ComponentId], default_val? : String) -> @spec.ComponentId
 pub fn World::remove(Self, @spec.Entity, @spec.ComponentId) -> Unit
+#alias("_[_]=_")
+pub fn World::set_at(Self, (@spec.Entity, @spec.ComponentId), String) -> Unit
 pub fn World::set_parent(Self, @spec.Entity, @spec.Entity) -> Unit
-pub fn World::spawn(Self) -> @spec.Entity
+#callsite(autofill(loc))
+pub fn World::spawn(Self, loc~ : SourceLoc) -> @spec.Entity
 
 // Type aliases
 

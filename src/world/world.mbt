@@ -64,7 +64,9 @@ pub fn World::register_component(
 }
 
 ///|
-pub fn World::spawn(self : World) -> @spec.Entity {
+#callsite(autofill(loc))
+pub fn World::spawn(self : World, loc~ : SourceLoc) -> @spec.Entity {
+  ignore(loc)
   match self.free_list.pop() {
     Some(idx) => {
       self.alive[idx] = true
@@ -211,6 +213,27 @@ pub fn World::get(
     Some(store) => store.get(e.index)
     None => None
   }
+}
+
+///|
+/// Bracket read `world[(entity, component)]`.
+#alias("_[_]")
+pub fn World::get_at(
+  self : World,
+  key : (@spec.Entity, @spec.ComponentId),
+) -> String? {
+  self.get(key.0, key.1)
+}
+
+///|
+/// Bracket write `world[(entity, component)] = value`.
+#alias("_[_]=_")
+pub fn World::set_at(
+  self : World,
+  key : (@spec.Entity, @spec.ComponentId),
+  value : String,
+) -> Unit {
+  self.insert(key.0, key.1, value)
 }
 
 ///|
