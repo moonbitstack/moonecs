@@ -14,3 +14,7 @@ test "readme_quick_start" {
   assert_true(w.has(e, tf))
 }
 ```
+
+## Conformance
+
+- Sparse-set / archetype query invariants, generational handles, and schedule DAG ordering proved in `src/laws` (`moon prove src/laws`) and checked via `scripts/verify_ecs_ref.py`.
