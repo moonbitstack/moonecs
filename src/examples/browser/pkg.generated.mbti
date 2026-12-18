@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonecs/examples/browser"
+
+// Values
+pub fn mecs_despawn(Int32) -> String
+
+pub fn mecs_parent(Int32, Int32) -> String
+
+pub fn mecs_reset() -> String
+
+pub fn mecs_run() -> String
+
+pub fn mecs_spawn() -> String
+
+pub fn mecs_state() -> String
+
+pub fn mecs_toggle(Int32, Int32) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

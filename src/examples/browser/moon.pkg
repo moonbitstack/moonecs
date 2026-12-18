@@ -1,0 +1,12 @@
+import {
+  "moonbitstack/moonecs",
+  "moonbitstack/moonecs/sched",
+  "moonbitstack/moonecs/spec",
+  "moonbitstack/moonecs/world",
+}
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+pkgtype(kind: "foreign_library")
