@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonecs — Guide</title>
+<meta name="description" content="A progressive guide to moonecs: worlds and components, generational handles, queries and deferred commands, hooks and observers, relations, storage kinds, plugins and conflict-free schedule waves. Every block compiles and carries its real output.">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-zh-title="moonecs — 指南">
+<!-- "moonbitstack/moonecs/spec" @spec -->
+<!-- "moonbitstack/moonecs/world" @world -->
+<header class="docbar">
+  <div class="docbar-in">
+    <a class="id" href="index.html" style="text-decoration:none"><img src="assets/logo.svg" alt="moonecs logo"><span><b>MECS-SDD-001</b> · <span data-zh="修订 1.0">Rev. 1.0</span></span></a>
+    <nav aria-label="Primary">
+      <a href="index.html" data-zh="主页">Home</a>
+      <a class="on" href="guide.html" data-zh="指南">Guide</a>
+      <a href="api.html" data-zh="API 参考">API</a>
+      <a href="bench.html" data-zh="工作台">Workbench</a>
+      <a href="https://github.com/moonbitstack/moonecs" rel="noopener">GitHub ↗</a>
+    </nav>
+    <div class="tools">
+      <button class="chipbtn" id="lang-btn" type="button" aria-label="Switch language"><b>中文</b></button>
+      <button class="chipbtn" id="theme-btn" type="button" aria-label="Theme" data-zh-attr="aria-label|Theme|主题" aria-expanded="false"><span>Theme</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="sheet">
+  <div class="docgrid">
+    <aside class="toc" aria-label="Contents">
+      <h2 data-zh="指南目录">Guide contents</h2>
+      <a href="#install"><b>1</b><span data-zh="加入项目">Add the package</span></a>
+      <a href="#world"><b>2</b><span data-zh="第一个世界">First world</span></a>
+      <a href="#handles"><b>3</b><span data-zh="句柄与世代">Handles &amp; generations</span></a>
+      <a href="#queries"><b>4</b><span data-zh="查询与延迟命令">Queries &amp; commands</span></a>
+      <a href="#lifecycle"><b>5</b><span data-zh="必需组件与生命周期">Required &amp; lifecycle</span></a>
+      <a href="#relations"><b>6</b><span data-zh="关系">Relations</span></a>
+      <a href="#plugins"><b>7</b><span data-zh="存储与插件">Storage &amp; plugins</span></a>
+      <a href="#schedule"><b>8</b><span data-zh="冲突无关调度">Conflict-free schedule</span></a>
+      <div class="toc-note" data-zh="每段代码都按原文编译并给出真实输出。">Every block compiles as written and carries its real output.</div>
+    </aside>
+
+    <div class="doc">
+      <header class="guide-hero">
+        <p class="kicker" data-zh="递进式指南">Progressive guide</p>
+        <h1 data-zh="从第一个实体，<em>走到无冲突波次</em>。">From one entity to <em>conflict-free waves</em>.</h1>
+        <p class="lede" data-zh="本指南按顺序搭起一个最小而完整的实体世界：注册组件、生成与回收实体、查询与延迟修改、钩子与观察者的确定顺序、父子关系、稀疏存储与开放插件，最后让调度器根据读写集把系统排进波次。每一步都给出可编译代码与真实输出。">This guide builds one small but complete entity world in order: register components, spawn and reclaim entities, query and defer edits, observe the deterministic order of hooks and observers, relate parents and children, try sparse storage and an open plugin, and let the scheduler pack systems into waves from declared access sets. Every step compiles as written and carries its real output.</p>
+      </header>
+
+      <section class="guide-sec" id="install">
+        <h2><span class="n">01</span><span data-zh="加入项目">Add the package</span></h2>
+        <p data-zh="moonecs 是 moonbitstack 下的 MoonBit 模块，默认支持四个目标：wasm、wasm-gc、js 与 native。根包提供构造器 @moonecs.world()、@moonecs.schedule() 与 @moonecs.access()；类型与契约放在子包 spec，运行时在 world，调度在 sched。">moonecs is a MoonBit module under moonbitstack. It targets all four backends: wasm, wasm-gc, js and native. The root package exposes the constructors @moonecs.world(), @moonecs.schedule() and @moonecs.access(); contracts live in spec, runtime storage in world and scheduling in sched.</p>
+        <div class="code">
+          <div class="code-top"><span><b>shell</b></span><span>moon</span><button class="copy" type="button">Copy</button></div>
+<pre data-lang="text">moon add moonbitstack/moonecs</pre>
+        </div>
+        <p data-zh="五个包是 moonecs（门面）、spec（数据与 trait 契约）、world（实体存储、钩子与关系）、sched（波次调度）和 laws（可由证明器检验的定律）。依赖只有一个方向：门面 → 契约 → 运行时 → 叶子。">The five packages are moonecs (facade), spec (data and trait contracts), world (entity storage, hooks and relations), sched (wave scheduling) and laws (prover-checked propositions). Dependencies point one way: facade → contracts → runtime → leaves.</p>
+      </section>
+
+      <section class="guide-sec" id="world">
+        <h2><span class="n">02</span><span data-zh="第一个世界">First world</span></h2>
+        <p data-zh="一切从 @moonecs.world() 开始。组件在注册时获得一个不透明句柄 ComponentId；名字只用于诊断。Sprite 声明 required=[pos]，因此插入 Sprite 时 Pos 会先被写入默认值。实体由世代句柄表示：index 是槽位，generation 是签发时的世代号。">Everything starts with @moonecs.world(). Registering a component returns an opaque ComponentId; the display name is diagnostic only. Sprite declares required=[pos], so inserting Sprite writes Pos first with its default value. Entities are generational handles: index is the slot, generation is the counter when the handle was issued.</p>
+        <div class="code">
+          <div class="code-top"><span><b>first_world.mbt</b></span><span>MoonBit</span><button class="copy" type="button">Copy</button></div>
+<pre data-lang="mbt">let w = @moonecs.world()
+let pos = w.register_component("Pos", default_val="0,0")
+let vel = w.register_component("Vel", default_val="1,0")
+let sprite = w.register_component("Sprite", required=[pos], default_val="hero")
+let e = w.spawn()
+w.insert(e, sprite, "player")
+println("\{e.index}.\{e.generation} \{w.has(e, pos)} \{w.get(e, pos)}")</pre>
+        </div>
+        <pre class="out"><b>Output</b>0.0 true Some(0,0)</pre>
+        <p data-zh="e 是槽位 0、世代 0；Pos 因必需依赖被自动写入，值 0,0。" class="small">e is slot 0, generation 0; Pos arrived through the requirement with value 0,0.</p>
+      </section>
+
+      <section class="guide-sec" id="handles">
+        <h2><span class="n">03</span><span data-zh="句柄与世代">Handles and generations</span></h2>
+        <p data-zh="remove 只清掉一个组件；despawn 回收整个槽位并把该槽位的世代加一。旧句柄仍在内存里，但 is_alive 返回 false——下一次 spawn 会复用槽位 0，却带着新世代 1。">remove clears one component; despawn frees the whole slot and bumps the slot generation by one. The old handle still exists in memory, yet is_alive returns false — the next spawn reuses slot 0 with generation 1.</p>
+        <div class="code">
+          <div class="code-top"><span><b>handles.mbt</b></span><span>MoonBit</span><button class="copy" type="button">Copy</button></div>
+<pre data-lang="mbt">w.insert(e, vel, "2,0")
+w.remove(e, sprite)
+println(w.has(e, sprite))
+println(w.get(e, sprite))
+w.despawn(e)
+println("\{w.is_alive(e)} \{e.index} \{e.generation}")
+let e2 = w.spawn()
+println("\{e2.index} \{e2.generation} old=\{w.is_alive(e)} new=\{w.is_alive(e2)}")</pre>
+        </div>
+        <pre class="out"><b>Output</b>false
+None
+false 0 0
+0 1 old=false new=true</pre>
+      </section>
+
+      <section class="guide-sec" id="queries">
+        <h2><span class="n">04</span><span data-zh="查询与延迟命令">Queries and deferred commands</span></h2>
+        <p data-zh="query1 返回拥有某个组件的存活实体。方括号别名让 get 与 insert 更短：w[(e, c)] 读，w[(e, c)] = v 写。每次写都会记录当前 tick，changed_since 据此回答组件自某 tick 起是否被改过。">query1 returns the live entities that hold a component. Bracket aliases keep reads and writes short: w[(e, c)] reads and w[(e, c)] = v writes. Every write stamps the current tick, and changed_since answers whether a component changed since a given tick.</p>
+        <div class="code">
+          <div class="code-top"><span><b>queries.mbt</b></span><span>MoonBit</span><button class="copy" type="button">Copy</button></div>
+<pre data-lang="mbt">w.insert(e2, pos, "4,5")
+w.insert(e2, vel, "1,0")
+println(w.query1(pos).length())
+w[(e2, pos)] = "9,9"
+println(w[(e2, pos)])</pre>
+        </div>
+        <pre class="out"><b>Output</b>1
+Some(9,9)</pre>
+        <div class="code" style="margin-top:14px">
+          <div class="code-top"><span><b>ticks.mbt</b></span><span>MoonBit</span><button class="copy" type="button">Copy</button></div>
+<pre data-lang="mbt">let t0 = w.advance_tick()
+w.insert(e2, pos, "10,10")
+println("\{w.changed_since(e2, pos, t0)} \{w.changed_since(e2, vel, t0)}")</pre>
+        </div>
+        <pre class="out"><b>Output</b>true false</pre>
+        <p data-zh="结构修改可以排进延迟队列：在系统执行期间只入队，flush() 时才按顺序应用。队列未刷新前，世界保持原状。">Structural edits can be queued: systems enqueue them while running, and flush() applies them in order. Until the flush, the world stays unchanged.</p>
+        <div class="code">
+          <div class="code-top"><span><b>deferred.mbt</b></span><span>MoonBit</span><button class="copy" type="button">Copy</button></div>
+<pre data-lang="mbt">w.queue(@world.Command::SetComponent(e2, vel, "0,1"))
+w.queue(@world.Command::Despawn(e2))
+println("\{w.get(e2, vel)} \{w.is_alive(e2)}")
+w.flush()
+println("\{w.get(e2, vel)} \{w.is_alive(e2)}")</pre>
+        </div>
+        <pre class="out"><b>Output</b>Some(1,0) true
+None false</pre>
+      </section>
+
+      <section class="guide-sec" id="lifecycle">
+        <h2><span class="n">05</span><span data-zh="必需组件与生命周期">Required components and lifecycle</span></h2>
+        <p data-zh="下面两个小函数把 HookEvent 转成文本，便于观察事件顺序。钩子按组件注册，观察者注册一次监听所有事件并收到 Trigger。">These two helpers turn a HookEvent into text so the event order is visible. Hooks are bound to one component; an observer is registered once and receives a Trigger for events.</p>
+        <div class="code">
+          <div class="code-top"><span><b>labels.mbt</b></span><span>MoonBit</span><button class="copy" type="button">Copy</button></div>
+<pre data-lang="mbt">fn hook_label(ev : @spec.HookEvent) -> String {
+  match ev {
+    OnAdd => "OnAdd"
+    OnInsert => "OnInsert"
+    OnReplace => "OnReplace"
+    OnRemove => "OnRemove"
+  }
+}</pre>
+        </div>
+        <p data-zh="插入先触发钩子（新组件 OnAdd 或已有组件的 OnReplace，随后总是 OnInsert），再通知观察者；移除顺序相反：先观察者，再 OnRemove 钩子。">Insertion fires hooks first (OnAdd for a new component or OnReplace for an existing one, then always OnInsert) and notifies observers afterwards; removal is the reverse: observers first, then the OnRemove hook.</p>
+        <div class="code">
+          <div class="code-top"><span><b>lifecycle.mbt</b></span><span>MoonBit</span><button class="copy" type="button">Copy</button></div>
+<pre data-lang="mbt">let w2 = @moonecs.world()
+let p2 = w2.register_component("Pos", default_val="0,0")
+let s2 = w2.register_component("Sprite", required=[p2], default_val="hero")
+let hero = w2.spawn()
+w2.insert(hero, p2, "0,0")
+let order : Array[String] = []
+w2.on_hook(s2, fn(_, ev) { order.push("hook:" + hook_label(ev)) })
+w2.observe("audit", fn(t) { order.push("observer:" + hook_label(t.event)) })
+w2.insert(hero, s2, "hero")
+println("\{order[0]} → \{order[1]} → \{order[2]}")
+order.clear()
+w2.remove(hero, s2)
+println("\{order[0]} → \{order[1]}")</pre>
+        </div>
+        <pre class="out"><b>Output</b>hook:OnAdd → hook:OnInsert → observer:OnInsert
+observer:OnRemove → hook:OnRemove</pre>
+        <p data-zh="如果必需组件尚未存在，insert 会先递归写入它：Sprite 的必需组件 Pos 被自动补齐。">When a required component is missing, insert writes it recursively first: Sprite pulls Pos in with its default value.</p>
+        <div class="code">
+          <div class="code-top"><span><b>required.mbt</b></span><span>MoonBit</span><button class="copy" type="button">Copy</button></div>
+<pre data-lang="mbt">let w2b = @moonecs.world()
+let p3 = w2b.register_component("Pos", default_val="0,0")
+let s3 = w2b.register_component("Sprite", required=[p3], default_val="hero")
+let req = w2b.spawn()
+w2b.insert(req, s3, "hero")
+println("\{w2b.has(req, p3)} \{w2b.get(req, p3)}")</pre>
+        </div>
+        <pre class="out"><b>Output</b>true Some(0,0)</pre>
+      </section>
+
+      <section class="guide-sec" id="relations">
+        <h2><span class="n">06</span><span data-zh="关系">Relations</span></h2>
+        <p data-zh="set_parent 维护 ChildOf 与 Children 两端；自我父化会被拒绝；despawn 父实体时会把子实体从关系表中解绑。">set_parent maintains both ChildOf and Children; self-parenting is refused; despawning the parent detaches children from the relation maps.</p>
+        <div class="code">
+          <div class="code-top"><span><b>relations.mbt</b></span><span>MoonBit</span><button class="copy" type="button">Copy</button></div>
+<pre data-lang="mbt">let parent = w2.spawn()
+let child = w2.spawn()
+w2.set_parent(child, parent)
+println("\{(w2.parent_of(child) is Some(_))} \{w2.children_of(parent).length()}")
+w2.set_parent(child, child)
+println(w2.children_of(parent).length())
+w2.despawn(parent)
+println("\{w2.children_of(parent).length()} \{w2.parent_of(child) is None}")</pre>
+        </div>
+        <pre class="out"><b>Output</b>true 1
+1
+0 true</pre>
+      </section>
+
+      <section class="guide-sec" id="plugins">
+        <h2><span class="n">07</span><span data-zh="存储类型与开放插件">Storage kinds and open plugins</span></h2>
+        <p data-zh="注册组件时可选 storage=StorageKind::Table（默认，archetype 表）或 StorageKind::Sparse（稀疏集）。任何外部子系统都可以实现开放 trait Plugin，把系统名或配置写进自己的构建流程，而无需改动核心。">A component can be registered with storage=StorageKind::Table (default, archetype table) or StorageKind::Sparse. Any external subsystem implements the open trait Plugin to register its systems without modifying the core.</p>
+        <div class="code">
+          <div class="code-top"><span><b>plugin.mbt</b></span><span>MoonBit</span><button class="copy" type="button">Copy</button></div>
+<pre data-lang="mbt">struct PhysicsPlugin {
+  name : String
+}
+
+impl @spec.Plugin for PhysicsPlugin with fn name(self) {
+  self.name
+}
+
+impl @spec.Plugin for PhysicsPlugin with fn build(self, systems) {
+  ignore(self)
+  systems.push("physics_step")
+}
+
+fn[T : @spec.Plugin] collect_systems(plugin : T) -> Array[String] {
+  let systems : Array[String] = []
+  systems.push(plugin.name())
+  plugin.build(systems)
+  systems
+}</pre>
+        </div>
+        <div class="code" style="margin-top:14px">
+          <div class="code-top"><span><b>install_plugin.mbt</b></span><span>MoonBit</span><button class="copy" type="button">Copy</button></div>
+<pre data-lang="mbt">let w3 = @moonecs.world()
+ignore(w3.register_component("Pos", default_val="0,0"))
+ignore(w3.register_component("Shield", storage=@spec.StorageKind::Sparse, default_val="50"))
+let systems = collect_systems(PhysicsPlugin::{ name: "physics" })
+println("\{systems[0]} / \{systems[1]}")</pre>
+        </div>
+        <pre class="out"><b>Output</b>physics / physics_step</pre>
+      </section>
+
+      <section class="guide-sec" id="schedule">
+        <h2><span class="n">08</span><span data-zh="冲突无关调度">Conflict-free schedule</span></h2>
+        <p data-zh="每个系统用 access(reads~, writes~) 声明访问集，add_system 还可以带 after 显式顺序。两个系统的访问集若在任一组件上出现写写、写读或读写重叠，就在冲突图中连一条有向边；拓扑分层就是波次。独立系统同处一波，run 返回实际执行的波次。">Each system declares its access set with access(reads~, writes~), and add_system may also take explicit after names. When two systems overlap on any component with write/write, write/read or read/write, the conflict graph gets a directed edge; topological generations become waves. Independent systems share a wave, and run returns the waves it executed.</p>
+        <div class="code">
+          <div class="code-top"><span><b>schedule.mbt</b></span><span>MoonBit</span><button class="copy" type="button">Copy</button></div>
+<pre data-lang="mbt">let w4 = @moonecs.world()
+let p4 = w4.register_component("Pos", default_val="0")
+let v4 = w4.register_component("Vel", default_val="1")
+let spr4 = w4.register_component("Sprite", default_val="s")
+let sh4 = w4.register_component("Shield", default_val="50")
+let sched = @moonecs.schedule()
+sched.add_system("move", @moonecs.access(reads=[v4], writes=[p4]), fn(_) { () })
+sched.add_system("animate", @moonecs.access(reads=[spr4], writes=[spr4]), fn(_) { () })
+sched.add_system("render", @moonecs.access(reads=[p4, spr4]), fn(_) { () })
+sched.add_system("cleanup", @moonecs.access(reads=[sh4], writes=[p4]), fn(_) { () }, after=["render"])
+let waves = sched.run(w4) catch { _ => [] }
+println("\{waves.length()} · W1: \{waves[0][0]},\{waves[0][1]} · W2: \{waves[1][0]} · W3: \{waves[2][0]}")
+let waves2 = sched.run_parallel(w4, grain=1) catch { _ => [] }
+println(waves2.length())</pre>
+        </div>
+        <pre class="out"><b>Output</b>3 · W1: move,animate · W2: render · W3: cleanup
+3</pre>
+        <p data-zh="move 与 animate 读写不相交，同处第 I 波；render 读 Pos 与 Sprite，与两个写者都冲突，排到第 II 波；cleanup 写 Pos 且显式排在 render 之后，进入第 III 波。run_parallel 用同一组波次，但经 moonsync 的 par_for 派发多系统波次。">move and animate touch disjoint components and share wave I; render reads Pos and Sprite, conflicts with both writers and lands in wave II; cleanup writes Pos and is explicitly after render, giving wave III. run_parallel derives the same waves and dispatches multi-system waves through moonsync's par_for.</p>
+        <div class="pager">
+          <a class="btn" href="api.html" data-zh="完整 API 参考 →">Full API reference →</a>
+          <a class="btn ghost" href="bench.html" data-zh="在工作台中试用">Try it in the workbench</a>
+          <a class="btn ghost" href="https://github.com/moonbitstack/moonecs" rel="noopener">GitHub ↗</a>
+        </div>
+      </section>
+
+      <footer class="docfoot" style="margin-top:8px">
+        <div class="footrow">
+          <span data-zh="moonecs · 指南 · MECS-SDD-001">moonecs · Guide · MECS-SDD-001</span>
+          <span><a href="index.html" data-zh="主页">Home</a> · <a href="api.html" data-zh="API 参考">API</a> · <a href="bench.html" data-zh="工作台">Workbench</a> · <a href="https://github.com/moonbitstack/moonecs" rel="noopener">github.com/moonbitstack/moonecs ↗</a></span>
+        </div>
+      </footer>
+    </div>
+  </div>
+</main>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

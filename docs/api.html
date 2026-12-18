@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonecs — API Reference</title>
+<meta name="description" content="Complete API reference for moonecs: every public type, function, method, trait and law across moonecs, spec, world, sched and laws, generated from the package interfaces.">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-zh-title="moonecs — API 参考">
+<header class="docbar">
+  <div class="docbar-in">
+    <a class="id" href="index.html" style="text-decoration:none"><img src="assets/logo.svg" alt="moonecs logo"><span><b>MECS-SDD-001</b> · <span data-zh="修订 1.0">Rev. 1.0</span></span></a>
+    <nav aria-label="Primary">
+      <a href="index.html" data-zh="主页">Home</a>
+      <a href="guide.html" data-zh="指南">Guide</a>
+      <a class="on" href="api.html" data-zh="API 参考">API</a>
+      <a href="bench.html" data-zh="工作台">Workbench</a>
+      <a href="https://github.com/moonbitstack/moonecs" rel="noopener">GitHub ↗</a>
+    </nav>
+    <div class="tools">
+      <button class="chipbtn" id="lang-btn" type="button" aria-label="Switch language"><b>中文</b></button>
+      <button class="chipbtn" id="theme-btn" type="button" aria-label="Theme" data-zh-attr="aria-label|Theme|主题" aria-expanded="false"><span>Theme</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="sheet">
+  <header class="api-hero">
+    <p class="kicker" style="font:600 10px/1.4 'Noto Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:10px" data-zh="MECS-SDD-001 · 附录 B">MECS-SDD-001 · Annex B</p>
+    <h1 data-zh="API 参考">API reference</h1>
+    <p data-zh="按包列出全部公开类型、函数、方法、trait 与定律，由各包的 pkg.generated.mbti 与源码文档生成。">Every public type, function, method, trait and law, grouped by package and generated from each package's pkg.generated.mbti and source documentation.</p>
+  </header>
+
+  <div class="api-grid">
+    <aside class="toc" aria-label="Contents">
+      <a href="#pkg-moonecs"><b>moonecs</b><span>3 items</span></a>
+        <a class="sub" href="#moonecs-access">access</a>
+        <a class="sub" href="#moonecs-schedule">schedule</a>
+        <a class="sub" href="#moonecs-world">world</a>
+        <a href="#pkg-spec"><b>spec</b><span>10 items</span></a>
+        <a class="sub" href="#spec-accessset">AccessSet</a>
+        <a class="sub" href="#spec-componentid">ComponentId</a>
+        <a class="sub" href="#spec-componentmeta">ComponentMeta</a>
+        <a class="sub" href="#spec-entity">Entity</a>
+        <a class="sub" href="#spec-trigger">Trigger</a>
+        <a class="sub" href="#spec-hookevent">HookEvent</a>
+        <a class="sub" href="#spec-storagekind">StorageKind</a>
+        <a class="sub" href="#spec-plugin">Plugin</a>
+        <a href="#pkg-world"><b>world</b><span>23 items</span></a>
+        <a class="sub" href="#world-world">World</a>
+        <a class="sub" href="#world-command">Command</a>
+        <a href="#pkg-sched"><b>sched</b><span>7 items</span></a>
+        <a class="sub" href="#sched-schedule">Schedule</a>
+        <a class="sub" href="#sched-systementry">SystemEntry</a>
+        <a href="#pkg-laws"><b>laws</b><span>5 items</span></a>
+        <a class="sub" href="#laws-law_archetype_count_nonneg">law_archetype_count_nonneg</a>
+        <a class="sub" href="#laws-law_entity_gen_monotone">law_entity_gen_monotone</a>
+        <a class="sub" href="#laws-law_relation_parent_not_self">law_relation_parent_not_self</a>
+        <a class="sub" href="#laws-law_schedule_wave_bound">law_schedule_wave_bound</a>
+        <a class="sub" href="#laws-law_slot_index_valid">law_slot_index_valid</a>
+    </aside>
+    <div class="doc">
+      <section class="api-pkg" id="pkg-moonecs">
+        <div class="api-pkg-head"><span class="k">moonecs</span><h2>moonecs</h2><code>moonbitstack/moonecs</code></div>
+        <p data-zh="根门面：构造 World 与 Schedule 的快捷函数，以及访问集助手。">Root facade: constructors for a world and a schedule, plus the access-set helper.</p>
+        <div class="api-entry" id="moonecs-access">
+        <h3><span class="kind fn">fn</span><span class="nm">access</span></h3>
+        <pre class="api-sig">pub fn access(reads? : Array[@spec.ComponentId], writes? : Array[@spec.ComponentId]) -&gt; @spec.AccessSet</pre>
+        <div class="api-doc"><p>Builds an AccessSet from optional reads and writes arrays.</p></div>
+        </div>
+        <div class="api-entry" id="moonecs-schedule">
+        <h3><span class="kind fn">fn</span><span class="nm">schedule</span></h3>
+        <pre class="api-sig">pub fn schedule() -&gt; @sched.Schedule</pre>
+        <div class="api-doc"><p>Creates an empty Schedule; shortcut for Schedule::new.</p></div>
+        </div>
+        <div class="api-entry" id="moonecs-world">
+        <h3><span class="kind fn">fn</span><span class="nm">world</span></h3>
+        <pre class="api-sig">pub fn world() -&gt; @world.World</pre>
+        <div class="api-doc"><p>Creates an empty World; shortcut for World::new.</p></div>
+        </div>
+        </section>
+        <section class="api-pkg" id="pkg-spec">
+        <div class="api-pkg-head"><span class="k">spec</span><h2>spec</h2><code>moonbitstack/moonecs/spec</code></div>
+        <p data-zh="所有运行时包共享的纯契约：实体句柄、组件元数据、生命周期事件、观察者载荷、访问集与开放 trait Plugin。">Pure contracts shared by every runtime package: entity handles, component metadata, lifecycle events, trigger payloads, access sets and the open Plugin trait.</p>
+        <div class="api-entry" id="spec-accessset">
+        <h3><span class="kind struct">struct</span><span class="nm">AccessSet</span></h3>
+        <div class="api-doc"><p>Declared read and write sets for one system; the scheduler compares access sets without inspecting system behaviour.</p></div>
+        <pre class="api-sig">pub(all) struct AccessSet {</pre>
+        <ul class="api-variants"><li><span>reads : Array[ComponentId]</span><small>Component ids the system reads.</small></li><li><span>writes : Array[ComponentId]</span><small>Component ids the system writes.</small></li></ul>
+        <div class="api-meta">derives <code>Eq</code>, <code>Debug</code></div>
+        <div class="api-members">
+        <div class="api-entry" id="spec-accessset-conflicts_with">
+        <h3><span class="kind method">method</span><span class="nm">AccessSet::conflicts_with</span></h3>
+        <pre class="api-sig">pub fn AccessSet::conflicts_with(Self, Self) -&gt; Bool</pre>
+        <div class="api-doc"><p>Returns true when either set writes a component the other reads or writes.</p></div>
+        </div>
+        <div class="api-entry" id="spec-accessset-new">
+        <h3><span class="kind method">method</span><span class="nm">AccessSet::new</span></h3>
+        <pre class="api-sig">pub fn AccessSet::new(reads? : Array[ComponentId], writes? : Array[ComponentId]) -&gt; Self</pre>
+        <div class="api-doc"><p>Creates an access set from optional reads and writes arrays.</p></div>
+        </div>
+        </div>
+        </div>
+        <div class="api-entry" id="spec-componentid">
+        <h3><span class="kind struct">struct</span><span class="nm">ComponentId</span></h3>
+        <div class="api-doc"><p>Opaque dense component identifier assigned at registration. Its id is the bit position in entity masks and the key of the data columns.</p></div>
+        <pre class="api-sig">pub(all) struct ComponentId {</pre>
+        <ul class="api-variants"><li><span>id : Int32</span><small>Dense integer id.</small></li></ul>
+        <div class="api-meta">derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code></div>
+        </div>
+        <div class="api-entry" id="spec-componentmeta">
+        <h3><span class="kind struct">struct</span><span class="nm">ComponentMeta</span></h3>
+        <div class="api-doc"><p>Registration descriptor for one component: identity, display name, storage kind, required component ids and default value.</p></div>
+        <pre class="api-sig">pub(all) struct ComponentMeta {</pre>
+        <ul class="api-variants"><li><span>id : ComponentId</span><small>Component identity.</small></li><li><span>name : String</span><small>Display name used for diagnostics.</small></li><li><span>storage : StorageKind</span><small>Storage kind for this component.</small></li><li><span>required : Array[ComponentId]</span><small>Component ids inserted before this one.</small></li><li><span>default_val : String</span><small>Value used when a requirement auto-fills this component.</small></li></ul>
+        <div class="api-meta">derives <code>Eq</code>, <code>Debug</code></div>
+        </div>
+        <div class="api-entry" id="spec-entity">
+        <h3><span class="kind struct">struct</span><span class="nm">Entity</span></h3>
+        <div class="api-doc"><p>Generational entity handle: a slot index paired with the generation issued for that slot. A stale generation is never alive.</p></div>
+        <pre class="api-sig">pub(all) struct Entity {</pre>
+        <ul class="api-variants"><li><span>index : Int32</span><small>Slot index in the world.</small></li><li><span>generation : Int32</span><small>Generation counter issued with the handle.</small></li></ul>
+        <div class="api-meta">derives <code>Compare</code>, <code>Eq</code>, <code>Hash</code>, <code>Debug</code></div>
+        </div>
+        <div class="api-entry" id="spec-trigger">
+        <h3><span class="kind struct">struct</span><span class="nm">Trigger</span></h3>
+        <div class="api-doc"><p>Observer payload identifying the entity, component and lifecycle event.</p></div>
+        <pre class="api-sig">pub(all) struct Trigger {</pre>
+        <ul class="api-variants"><li><span>entity : Entity</span><small>Entity that changed.</small></li><li><span>event : HookEvent</span><small>Lifecycle event kind.</small></li><li><span>component : ComponentId</span><small>Component involved in the event.</small></li></ul>
+        <div class="api-meta">derives <code>Eq</code>, <code>Debug</code></div>
+        </div>
+        <div class="api-entry" id="spec-hookevent">
+        <h3><span class="kind enum">enum</span><span class="nm">HookEvent</span></h3>
+        <div class="api-doc"><p>Lifecycle event delivered to hooks and observers.</p></div>
+        <pre class="api-sig">pub(all) enum HookEvent {</pre>
+        <ul class="api-variants"><li><span>OnAdd</span><small>Component inserted for the first time on the entity.</small></li><li><span>OnInsert</span><small>Fired after every insert write, on the new component or a replaced one.</small></li><li><span>OnReplace</span><small>Existing component overwritten instead of newly added.</small></li><li><span>OnRemove</span><small>Component removed from the entity before its bit is cleared.</small></li></ul>
+        <div class="api-meta">derives <code>Eq</code>, <code>Debug</code></div>
+        </div>
+        <div class="api-entry" id="spec-storagekind">
+        <h3><span class="kind enum">enum</span><span class="nm">StorageKind</span></h3>
+        <div class="api-doc"><p>Storage strategy selected per component at registration.</p></div>
+        <pre class="api-sig">pub(all) enum StorageKind {</pre>
+        <ul class="api-variants"><li><span>Table</span><small>Dense archetype table storage; entities sharing a mask share one table row layout.</small></li><li><span>Sparse</span><small>Sparse-set storage for components scattered across entities.</small></li></ul>
+        <div class="api-meta">derives <code>Eq</code>, <code>Debug</code></div>
+        </div>
+        <div class="api-entry" id="spec-plugin">
+        <h3><span class="kind trait">trait</span><span class="nm">Plugin</span></h3>
+        <div class="api-doc"><p>Open trait for subsystems outside the core: implement it for your own type to contribute systems without modifying moonecs.</p></div>
+        <pre class="api-sig">pub(open) trait Plugin {</pre>
+        <ul class="api-variants"><li>fn name(Self) -&gt; String</li><li>fn build(Self, Array[String]) -&gt; Unit</li></ul>
+        </div>
+        </section>
+        <section class="api-pkg" id="pkg-world">
+        <div class="api-pkg-head"><span class="k">world</span><h2>world</h2><code>moonbitstack/moonecs/world</code></div>
+        <p data-zh="实体存储：世代槽位、archetype 位掩码、列式组件数据、关系、钩子、观察者与延迟命令。">Entity storage: generational slots, archetype masks, columnar component data, relations, hooks, observers and deferred commands.</p>
+        <div class="api-entry" id="world-world">
+        <h3><span class="kind struct">struct</span><span class="nm">World</span></h3>
+        <div class="api-doc"><p>Runtime entity storage holding generational slots, component metadata, masks, columnar data, relations, hooks, observers and the deferred command queue. Pure data, no graphics and no I/O.</p></div>
+        <pre class="api-sig">pub struct World {</pre>
+        <div class="api-members">
+        <div class="api-entry" id="world-world-advance_tick">
+        <h3><span class="kind method">method</span><span class="nm">World::advance_tick</span></h3>
+        <pre class="api-sig">pub fn World::advance_tick(Self) -&gt; Int32</pre>
+        <div class="api-doc"><p>Advances the world tick and returns the new value.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-changed_since">
+        <h3><span class="kind method">method</span><span class="nm">World::changed_since</span></h3>
+        <pre class="api-sig">pub fn World::changed_since(Self, @spec.Entity, @spec.ComponentId, Int32) -&gt; Bool</pre>
+        <div class="api-doc"><p>True when the component was written at or after since_tick.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-children_of">
+        <h3><span class="kind method">method</span><span class="nm">World::children_of</span></h3>
+        <pre class="api-sig">pub fn World::children_of(Self, @spec.Entity) -&gt; Array[@spec.Entity]</pre>
+        <div class="api-doc"><p>Returns the current children of a live parent, or an empty array.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-despawn">
+        <h3><span class="kind method">method</span><span class="nm">World::despawn</span></h3>
+        <pre class="api-sig">pub fn World::despawn(Self, @spec.Entity) -&gt; Unit</pre>
+        <div class="api-doc"><p>Frees an entity: detaches parent and children links, removes every component, bumps the slot generation and returns the slot to the free list.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-flush">
+        <h3><span class="kind method">method</span><span class="nm">World::flush</span></h3>
+        <pre class="api-sig">pub fn World::flush(Self) -&gt; Unit</pre>
+        <div class="api-doc"><p>Applies queued commands in FIFO order: SetComponent writes and Despawn calls.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-get">
+        <h3><span class="kind method">method</span><span class="nm">World::get</span></h3>
+        <pre class="api-sig">pub fn World::get(Self, @spec.Entity, @spec.ComponentId) -&gt; String?</pre>
+        <div class="api-doc"><p>Returns the stored component value when the component is present on a live entity.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-get_at">
+        <h3><span class="kind method">method</span><span class="nm">World::get_at</span></h3>
+        <pre class="api-sig">pub fn World::get_at(Self, (@spec.Entity, @spec.ComponentId)) -&gt; String?</pre>
+        <div class="api-doc"><p>Bracket read alias: world[(entity, component)].</p></div>
+        </div>
+        <div class="api-entry" id="world-world-has">
+        <h3><span class="kind method">method</span><span class="nm">World::has</span></h3>
+        <pre class="api-sig">pub fn World::has(Self, @spec.Entity, @spec.ComponentId) -&gt; Bool</pre>
+        <div class="api-doc"><p>True when the live entity currently has the component bit set.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-insert">
+        <h3><span class="kind method">method</span><span class="nm">World::insert</span></h3>
+        <pre class="api-sig">pub fn World::insert(Self, @spec.Entity, @spec.ComponentId, String) -&gt; Unit</pre>
+        <div class="api-doc"><p>Writes a component value. Missing required components are inserted recursively first; then hooks fire and finally observers receive the insert trigger.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-is_alive">
+        <h3><span class="kind method">method</span><span class="nm">World::is_alive</span></h3>
+        <pre class="api-sig">pub fn World::is_alive(Self, @spec.Entity) -&gt; Bool</pre>
+        <div class="api-doc"><p>True while the handle&#x27;s slot is live and its generation matches the slot generation.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-new">
+        <h3><span class="kind method">method</span><span class="nm">World::new</span></h3>
+        <pre class="api-sig">pub fn World::new() -&gt; Self</pre>
+        <div class="api-doc"><p>Creates an empty world with tick 1.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-observe">
+        <h3><span class="kind method">method</span><span class="nm">World::observe</span></h3>
+        <pre class="api-sig">pub fn World::observe(Self, String, (@spec.Trigger) -&gt; Unit) -&gt; Unit</pre>
+        <div class="api-doc"><p>Registers a named observer that receives a Trigger for lifecycle events.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-on_hook">
+        <h3><span class="kind method">method</span><span class="nm">World::on_hook</span></h3>
+        <pre class="api-sig">pub fn World::on_hook(Self, @spec.ComponentId, (@spec.Entity, @spec.HookEvent) -&gt; Unit) -&gt; Unit</pre>
+        <div class="api-doc"><p>Registers a callback for lifecycle events of one component.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-parent_of">
+        <h3><span class="kind method">method</span><span class="nm">World::parent_of</span></h3>
+        <pre class="api-sig">pub fn World::parent_of(Self, @spec.Entity) -&gt; @spec.Entity?</pre>
+        <div class="api-doc"><p>Returns the attached parent handle when the child is alive.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-query1">
+        <h3><span class="kind method">method</span><span class="nm">World::query1</span></h3>
+        <pre class="api-sig">pub fn World::query1(Self, @spec.ComponentId) -&gt; Array[@spec.Entity]</pre>
+        <div class="api-doc"><p>Returns every live entity holding the given component.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-queue">
+        <h3><span class="kind method">method</span><span class="nm">World::queue</span></h3>
+        <pre class="api-sig">pub fn World::queue(Self, Command) -&gt; Unit</pre>
+        <div class="api-doc"><p>Queues a structural Command for the next flush.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-register_component">
+        <h3><span class="kind method">method</span><span class="nm">World::register_component</span></h3>
+        <pre class="api-sig">pub fn World::register_component(Self, String, storage? : @spec.StorageKind, required? : Array[@spec.ComponentId], default_val? : String) -&gt; @spec.ComponentId</pre>
+        <div class="api-doc"><p>Registers a component display name with optional storage kind, required component ids and default value; returns its ComponentId.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-remove">
+        <h3><span class="kind method">method</span><span class="nm">World::remove</span></h3>
+        <pre class="api-sig">pub fn World::remove(Self, @spec.Entity, @spec.ComponentId) -&gt; Unit</pre>
+        <div class="api-doc"><p>Removes a component: observers fire before the OnRemove hook, then the value and mask bit are cleared.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-set_at">
+        <h3><span class="kind method">method</span><span class="nm">World::set_at</span></h3>
+        <pre class="api-sig">pub fn World::set_at(Self, (@spec.Entity, @spec.ComponentId), String) -&gt; Unit</pre>
+        <div class="api-doc"><p>Bracket write alias: world[(entity, component)] = value forwards to insert.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-set_parent">
+        <h3><span class="kind method">method</span><span class="nm">World::set_parent</span></h3>
+        <pre class="api-sig">pub fn World::set_parent(Self, @spec.Entity, @spec.Entity) -&gt; Unit</pre>
+        <div class="api-doc"><p>Attaches child to parent in both directions; self-parenting and dead handles are ignored.</p></div>
+        </div>
+        <div class="api-entry" id="world-world-spawn">
+        <h3><span class="kind method">method</span><span class="nm">World::spawn</span></h3>
+        <pre class="api-sig">pub fn World::spawn(Self, loc~ : SourceLoc) -&gt; @spec.Entity</pre>
+        <div class="api-doc"><p>Allocates an entity, reusing a free slot with its stored generation when available, otherwise appending a new slot.</p></div>
+        </div>
+        </div>
+        </div>
+        <div class="api-entry" id="world-command">
+        <h3><span class="kind enum">enum</span><span class="nm">Command</span></h3>
+        <div class="api-doc"><p>Deferred structural edit queued on a world and applied by flush().</p></div>
+        <pre class="api-sig">pub(all) enum Command {</pre>
+        <ul class="api-variants"><li><span>SetComponent(@spec.Entity, @spec.ComponentId, String)</span><small>Write a component value during flush, expanding requirements like insert.</small></li><li><span>Despawn(@spec.Entity)</span><small>Despawn an entity during flush.</small></li></ul>
+        </div>
+        </section>
+        <section class="api-pkg" id="pkg-sched">
+        <div class="api-pkg-head"><span class="k">sched</span><h2>sched</h2><code>moonbitstack/moonecs/sched</code></div>
+        <p data-zh="冲突检查调度：系统声明访问集，调度器构建有向无环图并按拓扑波次派发。">Conflict-checked scheduling: systems declare their access sets, the schedule builds a DAG and dispatches topological waves.</p>
+        <div class="api-entry" id="sched-schedule">
+        <h3><span class="kind struct">struct</span><span class="nm">Schedule</span></h3>
+        <div class="api-doc"><p>Execution plan: stores registered systems, derives conflict-free topological waves through moongraph and dispatches them sequentially or in parallel.</p></div>
+        <pre class="api-sig">pub struct Schedule {</pre>
+        <div class="api-members">
+        <div class="api-entry" id="sched-schedule-add_system">
+        <h3><span class="kind method">method</span><span class="nm">Schedule::add_system</span></h3>
+        <pre class="api-sig">pub fn Schedule::add_system(Self, String, @spec.AccessSet, (@world.World) -&gt; Unit, after? : Array[String]) -&gt; Unit</pre>
+        <div class="api-doc"><p>Registers a system by name with its access set, run function and optional explicit after names.</p></div>
+        </div>
+        <div class="api-entry" id="sched-schedule-build_waves">
+        <h3><span class="kind method">method</span><span class="nm">Schedule::build_waves</span></h3>
+        <pre class="api-sig">pub fn Schedule::build_waves(Self) -&gt; Array[Array[String]] raise @moongraph.Refused</pre>
+        <div class="api-doc"><p>Builds the conflict graph and returns its topological generations; raises @moongraph.Refused on a cycle.</p></div>
+        </div>
+        <div class="api-entry" id="sched-schedule-new">
+        <h3><span class="kind method">method</span><span class="nm">Schedule::new</span></h3>
+        <pre class="api-sig">pub fn Schedule::new() -&gt; Self</pre>
+        <div class="api-doc"><p>Creates an empty schedule.</p></div>
+        </div>
+        <div class="api-entry" id="sched-schedule-run">
+        <h3><span class="kind method">method</span><span class="nm">Schedule::run</span></h3>
+        <pre class="api-sig">pub fn Schedule::run(Self, @world.World) -&gt; Array[Array[String]] raise @moongraph.Refused</pre>
+        <div class="api-doc"><p>Builds waves and executes each system sequentially, returning the executed waves.</p></div>
+        </div>
+        <div class="api-entry" id="sched-schedule-run_parallel">
+        <h3><span class="kind method">method</span><span class="nm">Schedule::run_parallel</span></h3>
+        <pre class="api-sig">pub fn Schedule::run_parallel(Self, @world.World, schedule? : @par.ParSchedule, grain? : Int32) -&gt; Array[Array[String]] raise @moongraph.Refused</pre>
+        <div class="api-doc"><p>Builds waves and dispatches waves with more than one system through @par.par_for; single-system waves run inline.</p></div>
+        </div>
+        </div>
+        </div>
+        <div class="api-entry" id="sched-systementry">
+        <h3><span class="kind struct">struct</span><span class="nm">SystemEntry</span></h3>
+        <div class="api-doc"><p>One registered system: display name, declared access set, explicit after constraints and run function.</p></div>
+        <pre class="api-sig">pub struct SystemEntry {</pre>
+        </div>
+        </section>
+        <section class="api-pkg" id="pkg-laws">
+        <div class="api-pkg-head"><span class="k">laws</span><h2>laws</h2><code>moonbitstack/moonecs/laws</code></div>
+        <p data-zh="由 moon prove 检验的纯命题：世代单调、波次上界、关系与槽位不变量。">Pure propositions proved with moon prove: generation monotonicity, wave bounds, relation and slot invariants.</p>
+        <div class="api-entry" id="laws-law_archetype_count_nonneg">
+        <h3><span class="kind fn">fn</span><span class="nm">law_archetype_count_nonneg</span></h3>
+        <pre class="api-sig">pub fn law_archetype_count_nonneg(Int32) -&gt; Bool</pre>
+        <div class="api-doc"><p>Archetype and sparse component counts remain non-negative.</p></div>
+        </div>
+        <div class="api-entry" id="laws-law_entity_gen_monotone">
+        <h3><span class="kind fn">fn</span><span class="nm">law_entity_gen_monotone</span></h3>
+        <pre class="api-sig">pub fn law_entity_gen_monotone(Int32) -&gt; Bool</pre>
+        <div class="api-doc"><p>Despawning and reallocating an entity slot strictly increments its generation.</p></div>
+        </div>
+        <div class="api-entry" id="laws-law_relation_parent_not_self">
+        <h3><span class="kind fn">fn</span><span class="nm">law_relation_parent_not_self</span></h3>
+        <pre class="api-sig">pub fn law_relation_parent_not_self(Int32, Int32) -&gt; Bool</pre>
+        <div class="api-doc"><p>Entity hierarchy ChildOf relation forbids self-parenting.</p></div>
+        </div>
+        <div class="api-entry" id="laws-law_schedule_wave_bound">
+        <h3><span class="kind fn">fn</span><span class="nm">law_schedule_wave_bound</span></h3>
+        <pre class="api-sig">pub fn law_schedule_wave_bound(Int32, Int32) -&gt; Bool</pre>
+        <div class="api-doc"><p>A schedule with at least one system yields between one and n waves.</p></div>
+        </div>
+        <div class="api-entry" id="laws-law_slot_index_valid">
+        <h3><span class="kind fn">fn</span><span class="nm">law_slot_index_valid</span></h3>
+        <pre class="api-sig">pub fn law_slot_index_valid(Int32, Int32) -&gt; Bool</pre>
+        <div class="api-doc"><p>An entity slot index stays inside [0, capacity - 1].</p></div>
+        </div>
+        </section>
+        <div class="pager"><a class="btn btn-ghost" href="guide.html">← Guide</a><a class="btn btn-ghost" href="index.html">Home</a><a class="btn btn-ghost" href="https://github.com/moonbitstack/moonecs" rel="noopener">GitHub</a></div>
+    </div>
+  </div>
+</main>
+
+<footer class="sheet">
+  <div class="docfoot" style="margin-top:0">
+    <div class="footrow">
+      <span data-zh="moonecs · API 参考 · MECS-SDD-001">moonecs · API reference · MECS-SDD-001</span>
+      <span><a href="index.html" data-zh="主页">Home</a> · <a href="guide.html" data-zh="指南">Guide</a> · <a href="bench.html" data-zh="工作台">Workbench</a> · <a href="https://github.com/moonbitstack/moonecs" rel="noopener">github.com/moonbitstack/moonecs ↗</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

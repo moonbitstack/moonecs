@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonecs — Entity Component System for MoonBit Stack</title>
+<meta name="description" content="moonecs is a data-driven entity component system for MoonBit: generational handles, archetype and sparse-set storage, recursive required components, hooks, observers, relations and conflict-free DAG scheduling. Read the software design description and drive the live workbench.">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-zh-title="moonecs — 面向 MoonBit Stack 的实体组件系统">
+<header class="docbar">
+  <div class="docbar-in">
+    <a class="id" href="index.html" style="text-decoration:none"><img src="assets/logo.svg" alt="moonecs logo"><span><b>MECS-SDD-001</b> · <span data-zh="修订 1.0">Rev. 1.0</span></span></a>
+    <nav aria-label="Primary">
+      <a class="on" href="index.html" data-zh="主页">Home</a>
+      <a href="guide.html" data-zh="指南">Guide</a>
+      <a href="api.html" data-zh="API 参考">API</a>
+      <a href="bench.html" data-zh="工作台">Workbench</a>
+      <a href="https://github.com/moonbitstack/moonecs" rel="noopener">GitHub ↗</a>
+    </nav>
+    <div class="tools">
+      <button class="chipbtn" id="lang-btn" type="button" aria-label="Switch language"><b>中文</b></button>
+      <button class="chipbtn" id="theme-btn" type="button" aria-label="Theme" data-zh-attr="aria-label|Theme|主题" aria-expanded="false"><span>Theme</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="sheet">
+  <section class="cover" id="top">
+    <div class="cover-top">
+      <div><span data-zh="MoonBitstack · 软件设计说明书">MoonBitstack · Software Design Description</span><br><span data-zh="软件文档系列">Software documentation series</span></div>
+      <div class="seal">MECS<br>SDD</div>
+    </div>
+    <div class="cover-title">
+      <div class="cat" data-zh="软件设计说明书 · 规范与交互模型">Software Design Description · specification &amp; interactive model</div>
+      <h1>Entity Component System for MoonBit Stack</h1>
+      <div class="sub" data-zh="软件设计说明书">Software Design Description</div>
+      <p class="brief" data-zh="数据驱动的实体组件系统：世代句柄、archetype 与稀疏集双存储、递归必需组件、确定性钩子与观察者、双向关系，以及基于读写冲突图的 DAG 调度。">A data-driven entity component system built on generational entity handles, archetype and sparse-set storage, recursive required components, deterministic hooks and observers, bidirectional relations, and a conflict-checked DAG schedule.</p>
+      <div class="cover-actions">
+        <a class="btn solid" href="#scope" data-zh="阅读规范 ↓">Read specification ↓</a>
+        <a class="btn" href="#figure" data-zh="交互模型">Interactive model</a>
+        <a class="btn ghost" href="bench.html" data-zh="打开实时工作台">Open the live workbench</a>
+        <a class="btn ghost" href="https://github.com/moonbitstack/moonecs" rel="noopener">Repository ↗</a>
+      </div>
+    </div>
+    <div class="cover-meta">
+      <div><span class="k">Document No.</span><span class="v mono" style="font-size:12.5px">MECS-SDD-001</span></div>
+      <div><span class="k" data-zh="修订">Revision</span><span class="v" data-zh="1.0 — 已发布">1.0 — Released</span></div>
+      <div><span class="k" data-zh="包">Packages</span><span class="v">moonecs · spec · world · sched · laws</span></div>
+      <div><span class="k" data-zh="目标后端">Targets</span><span class="v">wasm · wasm-gc · js · native</span></div>
+    </div>
+  </section>
+
+  <div class="docgrid">
+    <aside class="toc" aria-label="Contents">
+      <h2 data-zh="目录">Contents</h2>
+      <a href="#scope"><b>1</b><span data-zh="范围">Scope</span></a>
+      <a href="#refs"><b>2</b><span data-zh="规范性引用">Normative references</span></a>
+      <a href="#terms"><b>3</b><span data-zh="术语与定义">Terms and definitions</span></a>
+      <a href="#overview"><b>4</b><span data-zh="系统概述">System overview</span></a>
+      <a class="sub" href="#figure"><b>4.2</b><span data-zh="交互模型">Interactive model</span></a>
+      <a href="#quickstart"><b>5</b><span data-zh="快速开始">Quick start</span></a>
+      <a href="#revision"><b>A</b><span data-zh="修订记录">Revision record</span></a>
+      <div class="toc-note" data-zh="UML 2.5 图。在图 4-1 中点击分类器或切换页签；「实时世界」由编译后的 MoonBit 引擎驱动。">UML 2.5 diagrams. In Figure 4-1 select a classifier or switch tabs; the Live world tab is driven by the compiled MoonBit engine.</div>
+    </aside>
+
+    <div class="doc">
+      <section class="clause" id="scope">
+        <div class="clause-head"><span class="n">1</span><h2 data-zh="范围">Scope</h2><span class="pg">SHEET 1</span></div>
+        <div class="subhead"><span class="n">1.1</span><h3 data-zh="目的">Purpose</h3></div>
+        <p class="prose" data-zh="本说明描述 moonecs 的结构、数据、接口与调度行为——一个面向 MoonBit Stack 的数据驱动实体组件系统。它面向插件作者、引擎集成者与评审者：无需逐行阅读实现，即可推理存储布局、生命周期顺序与执行波次。">This document describes the structure, data, interfaces and scheduling behaviour of <b>moonecs</b>, a data-driven entity component system for MoonBit. It is written for plugin authors, engine integrators and reviewers who need to reason about storage layout, lifecycle ordering and execution waves without reading the implementation.</p>
+        <div class="subhead"><span class="n">1.2</span><h3 data-zh="系统范围">System scope</h3></div>
+        <p class="prose" data-zh="库提供一个由世代实体构成的 World，组件可携带存储类型与必需依赖，支持逐组件钩子、事件观察者、父子关系，以及根据声明的读写集推导无冲突波次的 Schedule。渲染、音频、网络与物理不在范围内，它们通过 Plugin trait 接入。">The library provides one <code class="inl">World</code> of generational entities, component metadata with optional storage kind and required dependencies, per-component hooks, event observers, a parent/child relation and a schedule that derives conflict-free waves from declared read/write sets. Rendering, audio, networking and physics are out of scope and enter through the <code class="inl">Plugin</code> trait.</p>
+        <div class="tblwrap scroll">
+          <div class="tcap">Table 1-1 — <span data-zh="关键特性（需求与设计条款对照）">Key characteristics (requirements against design clauses)</span></div>
+          <table class="tbl">
+            <thead><tr><th style="width:24%">Characteristic</th><th style="width:44%">Requirement</th><th>Clause</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">Generational safety</td><td class="small" data-zh="槽位复用后，过期句柄必须无法通过存活检查。">Stale handles must fail liveness checks after slot reuse.</td><td class="id">§4, §5</td></tr>
+              <tr><td class="mono">Dual storage</td><td class="small" data-zh="按组件在注册时选择 Table（archetype）或 Sparse。">Table (archetype) and Sparse per component, chosen at registration.</td><td class="id">§4, §5</td></tr>
+              <tr><td class="mono">Required components</td><td class="small" data-zh="插入组件时递归补齐缺失的必需组件。">Inserting a component expands missing requirements recursively.</td><td class="id">§4, §5</td></tr>
+              <tr><td class="mono">Deterministic lifecycle</td><td class="small" data-zh="插入先钩子后观察者；移除顺序相反。">Insert fires hooks before observers; removal is reversed.</td><td class="id">§5</td></tr>
+              <tr><td class="mono">Conflict-free waves</td><td class="small" data-zh="冲突系统被排序，独立系统共享同一波次。">Conflicting systems are ordered; independent systems share a wave.</td><td class="id">§4, §8 guide</td></tr>
+              <tr><td class="mono">Open extension</td><td class="small" data-zh="第三方子系统通过开放 trait 接入。">Third-party subsystems attach through an open trait.</td><td class="id">§4, §7 guide</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="clause" id="refs">
+        <div class="clause-head"><span class="n">2</span><h2 data-zh="规范性引用">Normative references</h2><span class="pg">SHEET 2</span></div>
+        <p class="prose" data-zh="以下 MoonBitstack 包为本说明引用的接口提供规范定义。四个编译目标 wasm、wasm-gc、js 与 native 全部受支持。">The following MoonBitstack packages are normative for the interfaces cited in this document. All four compilation targets — wasm, wasm-gc, js and native — are supported.</p>
+        <div class="tblwrap scroll">
+          <div class="tcap">Table 2-1 — <span data-zh="规范性引用">Normative references</span></div>
+          <table class="tbl">
+            <thead><tr><th style="width:27%">Reference</th><th>Use in this design</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">moonbitstack/moonstl</td><td class="small" data-zh="世代槽位映射原语与组件位掩码所用的 BitSet。">Generational slot map primitives and <code class="inl">BitSet</code> used for component masks.</td></tr>
+              <tr><td class="mono">moonbitstack/moongraph</td><td class="small" data-zh="有向图、拓扑分层与波次构造所用的 Refused 错误。">Directed graph, topological generations and the <code class="inl">Refused</code> error for wave construction.</td></tr>
+              <tr><td class="mono">moonbitstack/moonast</td><td class="small" data-zh="面向 #ecs.component 的编译期组件元数据生成。">Compile-time component metadata generation for the component annotation.</td></tr>
+              <tr><td class="mono">moonbitstack/moonsync</td><td class="small" data-zh="Schedule::run_parallel 使用的工作窃取并行派发。">Work-stealing parallel dispatch used by <code class="inl">Schedule::run_parallel</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="clause" id="terms">
+        <div class="clause-head"><span class="n">3</span><h2 data-zh="术语与定义">Terms and definitions</h2><span class="pg">SHEET 2</span></div>
+        <p class="prose" data-zh="本说明使用以下术语。">For the purposes of this document, the following terms apply.</p>
+        <dl class="terms">
+          <dt>Entity</dt><dd data-zh="由槽位 index 与 generation 计数器组成的轻量句柄；世代不匹配的句柄不是存活实体。">A light handle composed of a slot <code class="inl">index</code> and a <code class="inl">generation</code> counter. A handle whose generation differs from the slot is not alive.</dd>
+          <dt>Archetype</dt><dd data-zh="共享同一组件位掩码的实体集合，作为同一张表的行存储。">The set of entities sharing an identical component bitmask, stored as rows of one table.</dd>
+          <dt>Sparse set</dt><dd data-zh="紧凑值数组配稀疏索引映射，插入与删除均为常数时间。">A packed dense value array paired with a sparse index map, giving constant-time insert and remove.</dd>
+          <dt>Required component</dt><dd data-zh="在声明它的组件之前，按深度优先自动插入的必需组件。">A component inserted automatically, depth-first, before the component that declares it.</dd>
+          <dt>Hook</dt><dd data-zh="绑定到单个组件的回调，观察 OnAdd、OnInsert、OnReplace、OnRemove 生命周期事件。">A callback bound to one component that observes lifecycle events <code class="inl">OnAdd</code>, <code class="inl">OnInsert</code>, <code class="inl">OnReplace</code> and <code class="inl">OnRemove</code>.</dd>
+          <dt>Observer</dt><dd data-zh="接收 Trigger 值以响应匹配生命周期事件的监听者。">A listener receiving a <code class="inl">Trigger</code> value for matching lifecycle events.</dd>
+          <dt>Relation</dt><dd data-zh="实体间的一等父子链接，以 ChildOf 与 Children 双向维护。">A first-class parent/child link between entities, maintained in both directions as <code class="inl">ChildOf</code> and <code class="inl">Children</code>.</dd>
+          <dt>Wave</dt><dd data-zh="系统依赖图的一个拓扑分层；同一波次内的系统可并行执行。">One topological generation of the system dependency graph; systems inside a wave may run in parallel.</dd>
+          <dt>Plugin</dt><dd data-zh="实现开放 trait Plugin 的外部子系统。">An external subsystem implementing the open <code class="inl">Plugin</code> trait to contribute systems to a world.</dd>
+        </dl>
+      </section>
+
+      <section class="clause" id="overview">
+        <div class="clause-head"><span class="n">4</span><h2 data-zh="系统概述">System overview</h2><span class="pg">SHEET 3</span></div>
+        <div class="subhead"><span class="n">4.1</span><h3 data-zh="分解与依赖方向">Decomposition and dependency direction</h3></div>
+        <p class="prose" data-zh="模块由五个包组成，遵循严格无环的依赖规则：spec 中的契约不依赖运行时的任何包；world 与 sched 只依赖 spec 与外部工具包；根包 moonecs 是 spec、world、sched 的薄门面；laws 是纯命题叶子，不依赖可变状态。">The module is decomposed into five packages with a strict, acyclic dependency rule: contracts in <code class="inl">spec</code> depend on nothing in the runtime; <code class="inl">world</code> and <code class="inl">sched</code> depend only on <code class="inl">spec</code> and external utility packages; the root package <code class="inl">moonecs</code> is a thin facade over <code class="inl">spec</code>, <code class="inl">world</code> and <code class="inl">sched</code>. <code class="inl">laws</code> is a leaf of pure propositions with no mutable state.</p>
+        <p class="prose" data-zh="这就是解耦契约：渲染、动画或物理子系统可以被替换或省略，而不触碰存储与调度；调度器仅凭 AccessSet 就能推理系统间关系，无需知道系统在做什么。">This is the decoupling contract: a rendering, animation or physics subsystem can be replaced or omitted without touching storage or scheduling, and the scheduler can reason about a system from its <code class="inl">AccessSet</code> alone, without knowing what the system does.</p>
+        <div class="subhead"><span class="n">4.2</span><h3 data-zh="交互模型与实时世界">Interactive model and live world</h3></div>
+        <p class="prose" data-zh="图 4-1 是嵌入本说明的软件工作台：类模型、分层视图、调度 DAG 与快速上手页签可逐项点击；「实时世界」页签直接调用编译到 JavaScript 的 MoonBit 引擎——增删实体与组件、调整父子关系、查看 archetype 迁移、世代句柄与调度波次。完整全屏版本在独立的工作台页。">Figure 4-1 is the software workbench embedded in this document: the class model, layered view, schedule DAG and quick-start tabs are all clickable, and the Live world tab calls the real MoonBit engine compiled to JavaScript — spawn and despawn entities, toggle components, change parents, and watch archetype migration, generational handles and schedule waves. The full-screen version lives on the dedicated workbench page.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<section class="sheet" id="figure">
+  <div class="clause" style="border-bottom:0;margin-bottom:0;padding-top:4px">
+    <div class="clause-head"><span class="n">Fig. 4-1</span><h2 data-zh="交互式架构模型与实时世界">Interactive architecture model and live world</h2><span class="pg">FOLD-OUT PLATE</span></div>
+    <p class="prose" style="margin-bottom:12px" data-zh="切换页签查看类模型、分层依赖、调度波次与快速上手；「实时世界」中的每个值都来自下方的编译引擎，而不是页面手写的数据。">Switch tabs for the class model, layered dependencies, schedule waves and quick start; every value in Live world comes from the compiled engine below, not from hand-written page data.</p>
+  </div>
+      <div class="workbench embedded" data-initial="">
+      <div class="wb-head">
+        <img class="glyph" src="assets/logo.svg" alt="">
+        <b>moonecs</b><span class="crumb" data-zh="模型浏览器 · 实时世界">/ architecture model · live world</span>
+        <div class="wb-links">
+          <a class="chipbtn" href="guide.html" data-zh="指南">Guide</a>
+          <a class="chipbtn" href="api.html" data-zh="API 参考">API</a>
+          <a class="chipbtn solid" href="https://github.com/moonbitstack/moonecs" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+      <div class="wb-tabs" role="tablist" aria-label="Workbench views">
+        <button class="wb-tab" role="tab" aria-selected="true" data-pane="class" type="button"><span class="dot"></span><span data-zh="类模型">Class model</span></button>
+        <button class="wb-tab" role="tab" aria-selected="false" data-pane="layers" type="button"><span class="dot"></span><span data-zh="分层视图">Layered view</span></button>
+        <button class="wb-tab" role="tab" aria-selected="false" data-pane="schedule" type="button"><span class="dot"></span><span data-zh="调度波次">Schedule</span></button>
+        <button class="wb-tab" role="tab" aria-selected="false" data-pane="start" type="button"><span class="dot"></span><span data-zh="快速上手">Quick start</span></button>
+        <button class="wb-tab" role="tab" aria-selected="false" data-pane="live" type="button"><span class="dot"></span><span data-zh="实时世界">Live world</span></button>
+      </div>
+
+      <div class="wb-workspace">
+
+        <section class="wb-canvas" aria-label="Diagram canvas">
+          <!-- CLASS MODEL -->
+          <div class="wb-pane active" id="wb-pane-class">
+            <div class="wb-viewbar"><span><b>moonecs.puml</b> — <span data-zh="类模型">class model</span></span><span data-zh="UML 2.5 · 点击分类器查看职责">UML 2.5 · click a classifier</span></div>
+            <div class="diagramwrap">
+              <svg class="uml" id="uml" viewBox="0 0 960 628" role="img" aria-label="UML class diagram of the moonecs packages">
+                <defs>
+                  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="var(--ink-2)" stroke-width="1.4"/></marker>
+                  <marker id="arr-sel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="var(--sel)" stroke-width="1.4"/></marker>
+                  <marker id="dia" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1,6 L6,2 L11,6 L6,10 Z" fill="var(--ink-2)"/></marker>
+                  <marker id="dia-sel" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1,6 L6,2 L11,6 L6,10 Z" fill="var(--sel)"/></marker>
+                </defs>
+                <rect class="frame" x="8" y="8" width="360" height="486"/>
+                <text class="pkg" x="18" y="24">spec — contracts</text>
+                <rect class="frame" x="390" y="8" width="250" height="486"/>
+                <text class="pkg" x="400" y="24">world — runtime</text>
+                <rect class="frame" x="660" y="8" width="280" height="486"/>
+                <text class="pkg" x="670" y="24">sched — orchestration</text>
+                <rect class="extframe" x="660" y="516" width="280" height="96"/>
+                <text class="pkg" x="670" y="534">external — moonbitstack/moongraph</text>
+                <rect class="box" x="676" y="544" width="248" height="54" style="stroke-dasharray:4 3"/>
+                <text class="cname" x="686" y="562">Graph[K, V]</text>
+                <text x="686" y="576" font-size="9.2">add_node · add_edge</text>
+                <text x="686" y="589" font-size="9.2">topological_generations()</text>
+
+                <g class="edges">
+                  <path class="edge" data-from="world" data-to="entity" data-marker="dia" d="M352,66 H402" marker-end="url(#dia)"/>
+                  <text class="edge-label" x="360" y="60">0..*</text>
+                  <path class="edge" data-from="trigger" data-to="entity" data-marker="arr" d="M271,204 V104" marker-end="url(#arr)"/>
+                  <path class="edge" data-from="trigger" data-to="hook" data-marker="arr" d="M190,245 H178" marker-end="url(#arr)"/>
+                  <path class="edge dep" data-from="access" data-to="compid" data-marker="arr" d="M24,343 H14 V62 H21" marker-end="url(#arr)"/>
+                  <path class="edge" data-from="sched" data-to="system" data-marker="dia" d="M796,188 V176" marker-end="url(#dia)"/>
+                  <path class="edge" data-from="system" data-to="access" data-marker="arr" d="M676,240 H652 V346 H356" marker-end="url(#arr)"/>
+                  <text class="edge-label" x="614" y="340">access</text>
+                  <path class="edge dep" data-from="sched" data-to="world" data-marker="arr" d="M676,104 H652 V300 H628" marker-end="url(#arr)"/>
+                  <text class="edge-label" x="644" y="316" transform="rotate(90 644 316)">run(world)</text>
+                  <path class="edge dep" data-from="sched" data-to="graph" data-marker="arr" d="M916,150 H929 V571 H916" marker-end="url(#arr)"/>
+                </g>
+                <g id="uml-handles"></g>
+
+                <g class="umlclass" data-k="compid" tabindex="0">
+                  <rect class="box" x="24" y="36" width="146" height="52"/>
+                  <text class="cname" x="33" y="53">ComponentId</text>
+                  <line class="comp" x1="24" y1="59" x2="170" y2="59"/>
+                  <text x="33" y="74">+ id : Int32</text>
+                </g>
+                <g class="umlclass" data-k="entity" tabindex="0">
+                  <rect class="box" x="190" y="36" width="162" height="66"/>
+                  <text class="cname" x="199" y="53">Entity</text>
+                  <line class="comp" x1="190" y1="59" x2="352" y2="59"/>
+                  <text x="199" y="74">+ index : Int32</text>
+                  <text x="199" y="87">+ generation : Int32</text>
+                  <text x="199" y="98" font-size="8.4" class="stereo">«handle»</text>
+                </g>
+                <g class="umlclass" data-k="meta" tabindex="0">
+                  <rect class="box" x="24" y="114" width="328" height="74"/>
+                  <text class="cname" x="33" y="131">ComponentMeta</text>
+                  <line class="comp" x1="24" y1="137" x2="352" y2="137"/>
+                  <text x="33" y="151">+ id : ComponentId · name : String</text>
+                  <text x="33" y="164">+ storage : StorageKind · default_val : String</text>
+                  <text x="33" y="177">+ required : Array[ComponentId]</text>
+                </g>
+                <g class="umlclass" data-k="hook" tabindex="0">
+                  <rect class="box" x="24" y="204" width="150" height="82"/>
+                  <text class="stereo" x="33" y="218">«enumeration»</text>
+                  <text class="cname" x="33" y="232">HookEvent</text>
+                  <line class="comp" x1="24" y1="238" x2="174" y2="238"/>
+                  <text x="33" y="251">OnAdd · OnInsert</text>
+                  <text x="33" y="264">OnReplace</text>
+                  <text x="33" y="277">OnRemove</text>
+                </g>
+                <g class="umlclass" data-k="trigger" tabindex="0">
+                  <rect class="box" x="190" y="204" width="162" height="82"/>
+                  <text class="cname" x="199" y="221">Trigger</text>
+                  <line class="comp" x1="190" y1="227" x2="352" y2="227"/>
+                  <text x="199" y="241">+ entity : Entity</text>
+                  <text x="199" y="254">+ event : HookEvent</text>
+                  <text x="199" y="267">+ component : ComponentId</text>
+                  <text x="199" y="280" font-size="8.4" class="stereo">«observer payload»</text>
+                </g>
+                <g class="umlclass" data-k="access" tabindex="0">
+                  <rect class="box" x="24" y="302" width="328" height="82"/>
+                  <text class="cname" x="33" y="319">AccessSet</text>
+                  <line class="comp" x1="24" y1="325" x2="352" y2="325"/>
+                  <text x="33" y="339">+ reads : Array[ComponentId]</text>
+                  <text x="33" y="352">+ writes : Array[ComponentId]</text>
+                  <line class="comp" x1="24" y1="359" x2="352" y2="359"/>
+                  <text x="33" y="373">+ conflicts_with(other : AccessSet) : Bool</text>
+                </g>
+                <g class="umlclass" data-k="plugin" tabindex="0">
+                  <rect class="box" x="24" y="400" width="328" height="76" style="stroke-dasharray:6 3"/>
+                  <text class="stereo" x="33" y="415">«interface» open trait</text>
+                  <text class="cname" x="33" y="429">Plugin</text>
+                  <line class="comp" x1="24" y1="435" x2="352" y2="435"/>
+                  <text x="33" y="449">+ name(Self) : String</text>
+                  <text x="33" y="462">+ build(Self, Array[String]) : Unit</text>
+                </g>
+
+                <g class="umlclass" data-k="world" tabindex="0">
+                  <rect class="box" x="406" y="36" width="218" height="300"/>
+                  <text class="cname" x="415" y="53">World</text>
+                  <text class="stereo" x="615" y="53" text-anchor="end">«storage»</text>
+                  <line class="comp" x1="406" y1="59" x2="624" y2="59"/>
+                  <text x="415" y="73">- generations : Array[Int32]</text>
+                  <text x="415" y="86">- alive · free_list</text>
+                  <text x="415" y="99">- masks : Map[Int32, BitSet]</text>
+                  <text x="415" y="112">- components : Array[Meta]</text>
+                  <text x="415" y="125">- data · changed_tick</text>
+                  <text x="415" y="138">- parents · children</text>
+                  <text x="415" y="151">- hooks · observers · queue</text>
+                  <line class="comp" x1="406" y1="160" x2="624" y2="160"/>
+                  <text x="415" y="174">+ spawn() : Entity</text>
+                  <text x="415" y="187">+ register_component(..) : Id</text>
+                  <text x="415" y="200">+ insert(e, c, val)</text>
+                  <text x="415" y="213">+ remove(e, c)</text>
+                  <text x="415" y="226">+ has(e, c) · get(e, c)</text>
+                  <text x="415" y="239">+ query1(c) : Array[Entity]</text>
+                  <text x="415" y="252">+ set_parent(child, parent)</text>
+                  <text x="415" y="265">+ children_of(e)</text>
+                  <text x="415" y="278">+ queue(cmd) · flush()</text>
+                  <text x="415" y="291">+ advance_tick() : Int32</text>
+                  <text x="415" y="304">+ on_hook(c, f) · observe(..)</text>
+                  <text x="415" y="322" font-size="8.8" class="stereo">no graphics · no I/O · deterministic</text>
+                </g>
+                <g>
+                  <rect class="box" x="406" y="356" width="218" height="116" style="stroke-dasharray:4 3"/>
+                  <text class="note-t" x="415" y="373">Invariants</text>
+                  <text class="note-t" x="415" y="388">• stale handle never reads</text>
+                  <text class="note-t" x="415" y="402">• required expands depth-first</text>
+                  <text class="note-t" x="415" y="416">• insert: hook → observer</text>
+                  <text class="note-t" x="415" y="430">• remove: observer → hook</text>
+                  <text class="note-t" x="415" y="444">• relations stay two-way</text>
+                  <text class="note-t" x="415" y="458">• queue resolves on flush()</text>
+                </g>
+
+                <g class="umlclass" data-k="sched" tabindex="0">
+                  <rect class="box" x="676" y="36" width="240" height="136"/>
+                  <text class="cname" x="685" y="53">Schedule</text>
+                  <text class="stereo" x="907" y="53" text-anchor="end">«plan»</text>
+                  <line class="comp" x1="676" y1="59" x2="916" y2="59"/>
+                  <text x="685" y="73">- systems : Array[SystemEntry]</text>
+                  <line class="comp" x1="676" y1="80" x2="916" y2="80"/>
+                  <text x="685" y="94" font-size="9.1">+ add_system(name, access, run_fn)</text>
+                  <text x="685" y="108" font-size="9.1">+ build_waves() : Array[Array[String]]</text>
+                  <text x="685" y="122" font-size="9.1">+ run(world) : Array[Array[String]]</text>
+                  <text x="685" y="136" font-size="8.5">+ run_parallel(world, schedule~, grain~)</text>
+                  <text x="685" y="152" font-size="8.6" class="stereo">raises @moongraph.Refused</text>
+                </g>
+                <g class="umlclass" data-k="system" tabindex="0">
+                  <rect class="box" x="676" y="190" width="240" height="100"/>
+                  <text class="cname" x="685" y="207">SystemEntry</text>
+                  <line class="comp" x1="676" y1="213" x2="916" y2="213"/>
+                  <text x="685" y="227">+ name : String</text>
+                  <text x="685" y="240">+ access : AccessSet</text>
+                  <text x="685" y="253">+ after : Array[String]</text>
+                  <text x="685" y="266">+ run_fn : (World) -&gt; Unit</text>
+                  <text x="685" y="281" font-size="8.6" class="stereo">«declared intent, not behaviour»</text>
+                </g>
+                <g>
+                  <rect class="box" x="676" y="308" width="240" height="96" style="stroke-dasharray:4 3"/>
+                  <text class="note-t" x="685" y="325">Wave derivation</text>
+                  <text class="note-t" x="685" y="339">1  conflict → directed edge</text>
+                  <text class="note-t" x="685" y="352">2  after name → edge</text>
+                  <text class="note-t" x="685" y="365">3  topological generations</text>
+                  <text class="note-t" x="685" y="378">4  wave size 1 skips par_for</text>
+                  <text class="note-t" x="685" y="391">5  cycles raise Refused</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- LAYERED VIEW -->
+          <div class="wb-pane" id="wb-pane-layers">
+            <div class="wb-viewbar"><span><b>layers.view</b> — <span data-zh="依赖规则">dependency rule</span></span><span data-zh="箭头只向下">arrows point downward only</span></div>
+            <div class="diagramwrap">
+              <div class="layers">
+                <div class="lrow" data-k="layer-l0">
+                  <div class="ln">L0<b data-zh="门面">Facade</b></div>
+                  <div class="lbox">moonecs<em>world() · schedule() · access()</em></div>
+                </div>
+                <div class="lrule" data-zh="依赖 ↓">depends on ↓</div>
+                <div class="lrow" data-k="layer-l1">
+                  <div class="ln">L1<b data-zh="契约">Contracts</b></div>
+                  <div class="lbox">spec — Entity · ComponentId · ComponentMeta · AccessSet · Trigger · Plugin<em data-zh="不导入运行时 · 无 I/O">no runtime imports · no I/O</em></div>
+                </div>
+                <div class="lrule" data-zh="依赖 ↓">depends on ↓</div>
+                <div class="lrow" data-k="layer-l2">
+                  <div class="ln">L2<b data-zh="运行时">Runtime</b></div>
+                  <div class="multi">
+                    <div class="lbox">world — World<em data-zh="存储 · 钩子 · 关系">storage · hooks · relations</em></div>
+                    <div class="lbox">sched — Schedule<em data-zh="波次 · 派发">waves · dispatch</em></div>
+                  </div>
+                </div>
+                <div class="lrule" data-zh="依赖 ↓">depends on ↓</div>
+                <div class="lrow" data-k="layer-l3">
+                  <div class="ln">L3<b data-zh="证明与外部">Proof &amp; ext</b></div>
+                  <div class="lbox">laws · moonstl · moongraph · moonast · moonsync<em data-zh="叶子工具包">leaf utility packages</em></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCHEDULE -->
+          <div class="wb-pane" id="wb-pane-schedule">
+            <div class="wb-viewbar"><span><b>schedule.dag</b> — <span data-zh="读写冲突图">read / write conflict graph</span></span><span data-zh="点击系统查看访问集">click a system</span></div>
+            <div class="diagramwrap">
+              <svg class="dag" viewBox="0 0 900 420" role="img" aria-label="Schedule wave graph">
+                <defs>
+                  <marker id="warr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="var(--warm)" stroke-width="1.5"/></marker>
+                  <marker id="darr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="var(--sel)" stroke-width="1.5"/></marker>
+                </defs>
+                <rect class="lane" x="18" y="16" width="272" height="384" rx="4"/>
+                <rect class="lane" x="314" y="16" width="272" height="384" rx="4"/>
+                <rect class="lane" x="610" y="16" width="272" height="384" rx="4"/>
+                <text class="lhead" x="34" y="42" data-zh="波次 I · 并行">WAVE I · PARALLEL</text>
+                <text class="lhead" x="330" y="42">WAVE II</text>
+                <text class="lhead" x="626" y="42">WAVE III</text>
+
+                <path class="wedge dep" data-from="sys-render" data-to="sys-cleanup" d="M486,230 C520,230 560,250 610,250" marker-end="url(#darr)"/>
+                <text class="elabel" x="520" y="242" data-zh="after 显式">after</text>
+                <path class="wedge" data-from="sys-move" data-to="sys-render" d="M190,150 C230,150 260,160 314,162" marker-end="url(#warr)"/>
+                <text class="elabel" x="226" y="142">w Pos / r Pos</text>
+                <path class="wedge" data-from="sys-animate" data-to="sys-render" d="M190,252 C240,252 270,214 314,214" marker-end="url(#warr)"/>
+                <text class="elabel" x="226" y="270">w Sprite / r Sprite</text>
+                <path class="wedge" data-from="sys-move" data-to="sys-cleanup" d="M190,130 C420,60 700,40 746,166" marker-end="url(#warr)"/>
+                <text class="elabel" x="430" y="64">w Pos / w Pos</text>
+
+                <g class="snode" data-k="sys-move" tabindex="0">
+                  <rect x="54" y="96" width="136" height="56"/>
+                  <text class="sn" x="68" y="118">move</text>
+                  <text class="sa" x="68" y="133">r Vel · w Pos</text>
+                </g>
+                <g class="snode" data-k="sys-animate" tabindex="0">
+                  <rect x="54" y="222" width="136" height="56"/>
+                  <text class="sn" x="68" y="244">animate</text>
+                  <text class="sa" x="68" y="259">r Sprite · w Sprite</text>
+                </g>
+                <g class="snode" data-k="sys-render" tabindex="0">
+                  <rect x="350" y="176" width="136" height="56"/>
+                  <text class="sn" x="364" y="198">render</text>
+                  <text class="sa" x="364" y="213">r Pos · r Sprite</text>
+                </g>
+                <g class="snode" data-k="sys-cleanup" tabindex="0">
+                  <rect x="646" y="222" width="136" height="56"/>
+                  <text class="sn" x="660" y="244">cleanup</text>
+                  <text class="sa" x="660" y="259">w Pos</text>
+                </g>
+                <text class="elabel" x="34" y="384" data-zh="实线 = 读写冲突 · 蓝色虚线 = 显式 after">solid = read/write conflict · blue = explicit after</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- QUICK START -->
+          <div class="wb-pane" id="wb-pane-start">
+            <div class="wb-viewbar"><span><b>main.mbt</b> — <span data-zh="快速上手">quick start</span></span><span>MoonBit · four targets</span></div>
+            <div class="start">
+              <div class="editor">
+                <div class="ebar"><span>src/examples/01-ecs-world/main.mbt</span><span>MoonBit</span></div>
+                <div class="codewrap">
+  <pre data-lang="mbt">  <span class="k">let</span> w = @moonecs.world()
+  <span class="k">let</span> pos = w.register_component(<span class="s">"Pos"</span>, default_val=<span class="s">"0,0"</span>)
+  <span class="k">let</span> sprite = w.register_component(<span class="s">"Sprite"</span>, required=[pos], default_val=<span class="s">"box"</span>)
+  <span class="k">let</span> e = w.spawn()
+  w.insert(e, sprite, <span class="s">"player"</span>) <span class="c">// Pos pulled in by required</span>
+
+  <span class="k">let</span> s = @moonecs.schedule()
+  s.add_system(<span class="s">"render"</span>, @moonecs.access(reads=[pos, sprite]), fn(_) { () })
+  <span class="k">let</span> waves = s.run(w) <span class="k">catch</span> { _ =&gt; [] }
+  println(<span class="s">"01-ecs-world OK: has_tf=\{w.has(e, pos)}, waves=\{waves.length()}"</span>)</pre>
+                </div>
+                <div class="console">
+                  <div class="cbar"><span data-zh="输出">Output</span><span>native · wasm · wasm-gc · js</span></div>
+  <pre><span class="ok">01-ecs-world OK: has_tf=true, waves=1</span>
+  <span class="c">// Sprite required Pos → Pos inserted first.
+  // render only reads → single wave.</span></pre>
+                </div>
+              </div>
+              <div class="notes">
+                <h3 data-zh="从零到一个波次">From zero to one wave</h3>
+                <p data-zh="世界是槽位与组件列的容器。注册返回不透明句柄，之后所有操作都用句柄，而不是字符串名字。">The world is a container of slots and component columns. Registration returns an opaque handle; every later call uses that handle rather than a string name.</p>
+                <div class="step"><b>01</b><span data-zh="创建 World 并注册组件。">Create a <code>World</code> and register components.</span></div>
+                <div class="step"><b>02</b><span data-zh="在 Sprite 上声明 required=[pos]；插入 Sprite 时 Pos 会自动补齐。">Declare <code>required=[pos]</code> on Sprite; inserting Sprite fills Pos automatically.</span></div>
+                <div class="step"><b>03</b><span data-zh="用 access(...) 声明每个系统的读写集。">Declare each system's read and write set with <code>access(...)</code>.</span></div>
+                <div class="step"><b>04</b><span data-zh="run(w) 返回本次执行的波次；冲突系统绝不会同波。">run(w) returns the waves it executed; conflicting systems never share one.</span></div>
+                <p data-zh="完整递进教程与每个公开项的说明见指南与 API 参考。" style="margin-top:14px"><span data-zh="完整递进教程与每个公开项的说明见">The full progressive guide and every public item live in the</span> <a href="guide.html" style="text-decoration:underline">guide</a> &amp; <a href="api.html" style="text-decoration:underline">API reference</a>.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- LIVE WORLD -->
+          <div class="wb-pane" id="wb-pane-live">
+            <div class="wb-viewbar"><span><b>world.live</b> — <span data-zh="由编译到 JavaScript 的真实 MoonBit 引擎驱动">driven by the real MoonBit engine compiled to JavaScript</span></span><span data-zh="数据来自 @moonecs.World">values come from @moonecs.World</span></div>
+            <div class="live">
+              <div class="live-left">
+                <div class="live-toolbar">
+                  <button class="wb-btn solid" data-live-act="spawn" type="button" data-zh="生成实体 +">Spawn entity +</button>
+                  <button class="wb-btn acc" data-live-act="run" type="button" data-zh="运行调度">Run schedule</button>
+                  <button class="wb-btn" data-live-act="reset" type="button" data-zh="重置世界">Reset world</button>
+                  <span class="small mono" style="margin-left:auto;color:var(--ink-3);font-size:9.5px" data-zh="点击组件格增删组件 · 下拉选择父实体">click a cell to add/remove · choose a parent below</span>
+                </div>
+                <div class="live-last" aria-live="polite"><b data-zh="最近操作">LAST</b>loading…</div>
+                <div class="live-tablewrap scroll">
+                  <table class="entities">
+                    <thead>
+                      <tr>
+                        <th data-zh="实体">Entity</th>
+                        <th>Pos</th><th>Vel</th><th>Sprite</th><th>Shield</th>
+                        <th data-zh="父实体">Parent</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody class="live-table-body"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="live-right">
+                <div class="live-card">
+                  <h5><span data-zh="Archetype 分组">Archetype groups</span><span>mask</span></h5>
+                  <div class="body live-arch"></div>
+                </div>
+                <div class="live-card">
+                  <h5><span data-zh="父子关系">Relations</span><span>ChildOf</span></h5>
+                  <div class="body live-rel"></div>
+                </div>
+                <div class="live-card">
+                  <h5><span data-zh="世代句柄">Generation handles</span><span>slot.gen</span></h5>
+                  <div class="body live-gens"></div>
+                </div>
+                <div class="live-card">
+                  <h5><span data-zh="调度波次">Schedule waves</span><span>build_waves()</span></h5>
+                  <div class="body" style="padding:0"><div class="live-waves"></div></div>
+                </div>
+                <div class="live-card">
+                  <h5><span data-zh="生命周期追踪">Lifecycle trace</span><span>hook / observer</span></h5>
+                  <div class="body trace-line live-trace"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="wb-inspector" aria-label="Properties">
+          <div class="wb-panehead"><span data-zh="属性">Properties</span><span class="insp-kind">class</span></div>
+          <div class="insp" aria-live="polite"></div>
+          <div class="decoupling">
+            <span class="fk" data-zh="解耦台账">Decoupling ledger</span>
+            <p data-zh="依赖只有一个方向：门面 → 契约 → 运行时 → 叶子。插件只看开放 trait。">Dependencies point one way: facade → contracts → runtime → leaves. Plugins see only the open trait.</p>
+            <div class="stat"><span data-zh="包">packages</span><b>5</b></div>
+            <div class="stat"><span data-zh="分类器">classifiers</span><b>11</b></div>
+            <div class="stat"><span data-zh="向上依赖">dep edges upward</span><b>0</b></div>
+            <div class="stat"><span data-zh="开放 trait">open traits</span><b>1</b></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="wb-status">
+        <span class="st" data-zh="模型有效 · 0 条循环依赖">Model valid · 0 cyclic dependencies</span>
+        <span>UML 2.5 · moonecs · @moonecs.World · 4 targets</span>
+      </div>
+    </div>
+  <p class="tagline" style="margin-top:14px" data-zh="图 4-1 — 工作台（嵌入版）。完整浏览器见 bench.html。">Figure 4-1 — Workbench (embedded). Full canvas at bench.html.</p>
+</section>
+<section class="sheet" style="display:none" aria-hidden="true"></section>
+
+<div class="sheet">
+  <div class="docgrid" style="padding-top:4px">
+    <div></div>
+    <div class="doc">
+      <section class="clause" id="quickstart" style="border-top:1px solid var(--rule-soft);padding-top:22px">
+        <div class="clause-head"><span class="n">5</span><h2 data-zh="快速开始">Quick start</h2><span class="pg">SHEET 4</span></div>
+        <p class="prose" data-zh="以下清单构建一个世界，注册带必需依赖的组件，生成实体并调度一个系统。它与指南页使用同一段程序。">The following listing constructs a world, registers a component with a required dependency, spawns an entity and schedules one system. It is the same program the guide builds on.</p>
+        <div class="code">
+          <div class="code-top"><span><b>src/examples/01-ecs-world/main.mbt</b></span><span>MoonBit</span><button class="copy" type="button">Copy</button></div>
+<pre data-lang="mbt"><span class="k">fn</span> main {
+  <span class="k">let</span> w = @moonecs.world()
+  <span class="k">let</span> pos = w.register_component(<span class="s">"Pos"</span>, default_val=<span class="s">"0,0"</span>)
+  <span class="k">let</span> sprite = w.register_component(<span class="s">"Sprite"</span>, required=[pos], default_val=<span class="s">"box"</span>)
+  <span class="k">let</span> e = w.spawn()
+  w.insert(e, sprite, <span class="s">"player"</span>) <span class="c">// Pos arrives via required</span>
+  <span class="k">let</span> s = @moonecs.schedule()
+  s.add_system(<span class="s">"render"</span>, @moonecs.access(reads=[pos, sprite]), fn(_) { () })
+  <span class="k">let</span> waves = s.run(w) <span class="k">catch</span> { _ =&gt; [] }
+  println(<span class="s">"01-ecs-world OK: has_tf=\{w.has(e, pos)}, waves=\{waves.length()}"</span>)
+}</pre>
+        </div>
+        <pre class="out"><b>Output</b>01-ecs-world OK: has_tf=true, waves=1</pre>
+        <p class="prose" data-zh="接下来到指南页依次了解世代句柄、延迟命令、生命周期钩子与观察者、关系以及冲突无关的波次调度；每个公开项的完整签名在 API 参考中。">Continue with the <a href="guide.html" style="text-decoration:underline">guide</a> for generational handles, deferred commands, lifecycle hooks and observers, relations and conflict-free waves; every public signature is in the <a href="api.html" style="text-decoration:underline">API reference</a>.</p>
+      </section>
+
+      <footer class="docfoot" id="revision">
+        <div class="tcap">Table A-1 — <span data-zh="文档修订记录">Document revision record</span></div>
+        <div class="tblwrap" style="margin-top:6px">
+          <table class="tbl">
+            <thead><tr><th style="width:12%">Revision</th><th style="width:18%">Status</th><th>Description</th></tr></thead>
+            <tbody><tr><td class="mono">1.0</td><td class="small" data-zh="已发布">Released</td><td class="small" data-zh="与 moonecs 保持一致的规范：五个包、四个编译目标、一致性测试与形式化定律，附交互工作台与实时引擎演示。">Specification aligned with moonecs: five packages, four compilation targets, conformance tests and formal laws, with an interactive workbench and live engine demo.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="endmark">— End of document —</div>
+        <div class="footrow">
+          <span data-zh="MoonBitstack · moonecs · MECS-SDD-001">MoonBitstack · moonecs · MECS-SDD-001</span>
+          <span><a href="guide.html" data-zh="指南">Guide</a> · <a href="api.html" data-zh="API 参考">API</a> · <a href="bench.html" data-zh="工作台">Workbench</a> · <a href="https://github.com/moonbitstack/moonecs" rel="noopener">github.com/moonbitstack/moonecs ↗</a></span>
+        </div>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script src="assets/site.js"></script>
+</body>
+</html>
