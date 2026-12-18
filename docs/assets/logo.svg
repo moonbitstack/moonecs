@@ -19,8 +19,8 @@
   <g transform="matrix(0.779423 -0.45 0 0.9 100 100)">
     <path class="face-s" d="M78 27 C71 11 24 12 24 33 C24 51 77 49 77 68 C77 89 29 90 20 75"/>
   </g>
-  <!-- top face: E -->
-  <g transform="matrix(0.779423 0.45 0.779423 -0.45 22.057714 55)">
+  <!-- top face: E, spine along the C side and base along the S side -->
+  <g transform="matrix(0.779423 -0.45 0.779423 0.45 22.057714 55)">
     <path class="face-e" d="M83 16 H28 V84 H85 M28 50 H70"/>
   </g>
 </svg>
