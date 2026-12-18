@@ -2,6 +2,7 @@
    Light is printed paper; dark is night proof. No patterned backgrounds. */
 
 :root {
+  color-scheme: light;
   --paper: #fbfaf6;
   --paper-2: #f3f1ea;
   --shade: #efede4;
@@ -27,6 +28,7 @@
 }
 
 html[data-theme="dark"] {
+  color-scheme: dark;
   --paper: #131312;
   --paper-2: #1b1a18;
   --shade: #22211e;

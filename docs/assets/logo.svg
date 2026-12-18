@@ -1,5 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="moonecs">
-  <title>moonecs — provisional mark</title>
-  <path d="M45 19 C31 11 14 21 14 38 C14 50 25 56 37 52" fill="none" stroke="#c23a2a" stroke-width="7" stroke-linecap="round"/>
-  <path d="M24 34 C33 34 35 26 43 26 C51 26 52 37 58 35" fill="none" stroke="#5d8c82" stroke-width="5.4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="moonecs">
+  <title>moonecs — C, E and S on the three faces of a cube</title>
+  <style>
+    path { fill: none; stroke-width: 26; stroke-linecap: butt; stroke-linejoin: miter; }
+    .face-c { stroke: #1b1b19; }
+    .face-e { stroke: #c23a2a; }
+    .face-s { stroke: #4f8278; }
+    @media (prefers-color-scheme: dark) {
+      .face-c { stroke: #ece9df; }
+      .face-e { stroke: #ff8171; }
+      .face-s { stroke: #7fb3a7; }
+    }
+  </style>
+  <!-- left face: C -->
+  <g transform="matrix(0.779423 0.45 0 0.9 22.057714 55)">
+    <path class="face-c" d="M82 27 A38 38 0 1 0 82 73"/>
+  </g>
+  <!-- right face: S -->
+  <g transform="matrix(0.779423 -0.45 0 0.9 100 100)">
+    <path class="face-s" d="M78 27 C71 11 24 12 24 33 C24 51 77 49 77 68 C77 89 29 90 20 75"/>
+  </g>
+  <!-- top face: E -->
+  <g transform="matrix(0.779423 0.45 0.779423 -0.45 22.057714 55)">
+    <path class="face-e" d="M83 16 H28 V84 H85 M28 50 H70"/>
+  </g>
 </svg>

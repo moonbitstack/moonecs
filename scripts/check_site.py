@@ -226,6 +226,13 @@ if logo.exists():
     svg = logo.read_text(encoding="utf-8")
     if "<svg" not in svg or "viewBox=" not in svg or 'xmlns="http://www.w3.org/2000/svg"' not in svg:
         fail("logo.svg: needs a viewBox and xmlns")
+    if "prefers-color-scheme: dark" not in svg:
+        fail("logo.svg: needs a prefers-color-scheme dark variant")
+css = DOCS / "assets" / "site.css"
+if css.exists():
+    css_text = css.read_text(encoding="utf-8")
+    if "color-scheme: dark" not in css_text or "color-scheme: light" not in css_text:
+        fail("site.css: the logo follows color-scheme, so both light and dark must be declared")
 
 for rel in OPTIONAL_FILES:
     if not (DOCS / rel).exists():
