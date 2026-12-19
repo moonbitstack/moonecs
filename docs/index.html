@@ -35,17 +35,77 @@
       <div><span data-zh="MoonBitstack · 软件设计说明书">MoonBitstack · Software Design Description</span><br><span data-zh="软件文档系列">Software documentation series</span></div>
       <div class="seal">MECS<br>SDD</div>
     </div>
-    <div class="cover-title">
-      <div class="cat" data-zh="软件设计说明书 · 规范与交互模型">Software Design Description · specification &amp; interactive model</div>
-      <h1>Entity Component System for MoonBit Stack</h1>
-      <div class="sub" data-zh="软件设计说明书">Software Design Description</div>
-      <p class="brief" data-zh="数据驱动的实体组件系统：世代句柄、archetype 与稀疏集双存储、递归必需组件、确定性钩子与观察者、双向关系，以及基于读写冲突图的 DAG 调度。">A data-driven entity component system built on generational entity handles, archetype and sparse-set storage, recursive required components, deterministic hooks and observers, bidirectional relations, and a conflict-checked DAG schedule.</p>
-      <div class="cover-actions">
-        <a class="btn solid" href="#scope" data-zh="阅读规范 ↓">Read specification ↓</a>
-        <a class="btn" href="#figure" data-zh="交互模型">Interactive model</a>
-        <a class="btn ghost" href="bench.html" data-zh="打开实时工作台">Open the live workbench</a>
-        <a class="btn ghost" href="https://github.com/moonbitstack/moonecs" rel="noopener">Repository ↗</a>
+    <div class="cover-body">
+      <div class="cover-title">
+        <div class="cat" data-zh="软件设计说明书 · 规范与交互模型">Software Design Description · specification &amp; interactive model</div>
+        <h1>Entity Component System for MoonBit Stack</h1>
+        <div class="sub" data-zh="软件设计说明书">Software Design Description</div>
+        <p class="brief" data-zh="数据驱动的实体组件系统：世代句柄、archetype 与稀疏集双存储、递归必需组件、确定性钩子与观察者、双向关系，以及基于读写冲突图的 DAG 调度。">A data-driven entity component system built on generational entity handles, archetype and sparse-set storage, recursive required components, deterministic hooks and observers, bidirectional relations, and a conflict-checked DAG schedule.</p>
+        <div class="cover-actions">
+          <a class="btn solid" href="#scope" data-zh="阅读规范 ↓">Read specification ↓</a>
+          <a class="btn" href="#figure" data-zh="交互模型">Interactive model</a>
+          <a class="btn ghost" href="bench.html" data-zh="打开实时工作台">Open the live workbench</a>
+          <a class="btn ghost" href="https://github.com/moonbitstack/moonecs" rel="noopener">Repository ↗</a>
+        </div>
       </div>
+      <figure class="cover-plate" aria-label="Figure 0: Archetype table and conflict-free schedule wave DAG">
+        <svg viewBox="0 0 420 330" role="img" aria-label="Archetype table paired with parallel schedule waves">
+          <rect x="4" y="4" width="412" height="322" fill="var(--paper-2)" stroke="var(--rule)" stroke-width="1.5"/>
+          <rect x="4" y="4" width="412" height="28" fill="var(--ink)"/>
+          <text x="16" y="22" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--paper)" letter-spacing="1.1">FIG. 00 · ARCHETYPE × WAVE DAG</text>
+          <text x="404" y="22" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="var(--accent)">LIVE SPEC</text>
+
+          <text x="20" y="56" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-2)" letter-spacing="0.9">TABLE STORAGE · ARCHETYPE A [Pos, Vel]</text>
+          <g font-family="IBM Plex Mono, monospace" font-size="9">
+            <rect x="20" y="66" width="380" height="22" fill="var(--shade)" stroke="var(--rule)" stroke-width="1"/>
+            <text x="30" y="81" fill="var(--ink-2)" font-weight="600">ENTITY (idx:gen)</text>
+            <text x="172" y="81" fill="var(--ink-2)" font-weight="600">POSITION</text>
+            <text x="292" y="81" fill="var(--ink-2)" font-weight="600">VELOCITY</text>
+            <rect x="20" y="88" width="380" height="22" fill="var(--box)" stroke="var(--rule-soft)" stroke-width="1"/>
+            <text x="30" y="103" fill="var(--accent)">e0 · gen 1</text>
+            <text x="172" y="103" fill="var(--ink)">(12.0, 4.5)</text>
+            <text x="292" y="103" fill="var(--ink)">(+1.2, 0.0)</text>
+            <rect x="20" y="110" width="380" height="22" fill="var(--paper)" stroke="var(--rule-soft)" stroke-width="1"/>
+            <text x="30" y="125" fill="var(--accent)">e1 · gen 1</text>
+            <text x="172" y="125" fill="var(--ink)">(28.0, 9.0)</text>
+            <text x="292" y="125" fill="var(--ink)">(-0.5, 2.0)</text>
+            <rect x="20" y="132" width="380" height="22" fill="var(--box)" stroke="var(--rule-soft)" stroke-width="1"/>
+            <text x="30" y="147" fill="var(--ok)">e2 · gen 2</text>
+            <text x="172" y="147" fill="var(--ink)">(0.0, 16.0)</text>
+            <text x="292" y="147" fill="var(--ink)">(+0.0, -9.8)</text>
+          </g>
+
+          <line x1="20" y1="172" x2="400" y2="172" stroke="var(--rule-soft)" stroke-width="1" stroke-dasharray="3 3"/>
+          <text x="20" y="191" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-2)" letter-spacing="0.9">SCHEDULE WAVES · DAG</text>
+
+          <g font-family="IBM Plex Mono, monospace" font-size="9">
+            <text x="74" y="205" fill="var(--ink-3)" font-size="8">WAVE 0</text>
+            <rect x="74" y="211" width="96" height="26" fill="var(--box)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="122" y="227" text-anchor="middle" fill="var(--ink)">input_sys</text>
+            <rect x="74" y="244" width="96" height="26" fill="var(--box)" stroke="var(--ok)" stroke-width="1.5"/>
+            <text x="122" y="260" text-anchor="middle" fill="var(--ink)">ai_think</text>
+
+            <path d="M170 224 H204 M170 257 L204 230" fill="none" stroke="var(--ink-2)" stroke-width="1.2"/>
+
+            <text x="204" y="205" fill="var(--ink-3)" font-size="8">WAVE 1</text>
+            <rect x="204" y="211" width="96" height="26" fill="var(--box)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="252" y="227" text-anchor="middle" fill="var(--ink)">physics_step</text>
+            <rect x="204" y="244" width="96" height="26" fill="var(--box)" stroke="var(--ok)" stroke-width="1.5"/>
+            <text x="252" y="260" text-anchor="middle" fill="var(--ink)">audio_mix</text>
+
+            <path d="M300 224 H318 M300 257 L318 230" fill="none" stroke="var(--ink-2)" stroke-width="1.2"/>
+
+            <text x="318" y="205" fill="var(--ink-3)" font-size="8">WAVE 2</text>
+            <rect x="318" y="211" width="82" height="59" fill="var(--ink)"/>
+            <text x="359" y="237" text-anchor="middle" fill="var(--paper)" font-weight="600">render</text>
+            <text x="359" y="252" text-anchor="middle" fill="var(--paper)" font-size="7.5" opacity="0.8">sync barrier</text>
+          </g>
+
+          <rect x="20" y="286" width="380" height="24" fill="var(--paper)" stroke="var(--rule-soft)" stroke-width="1"/>
+          <text x="30" y="302" font-family="IBM Plex Mono, monospace" font-size="8.4" fill="var(--ink-2)">ACCESS SETS: W(Pos,Vel) ∩ R(Audio) = ∅ · PARALLEL SAFE</text>
+        </svg>
+        <figcaption data-zh="图 0 — 同一世代槽位表上的读写冲突无环分层。">Figure 0 — Conflict-free wave stratification over generational archetype tables.</figcaption>
+      </figure>
     </div>
     <div class="cover-meta">
       <div><span class="k">Document No.</span><span class="v mono" style="font-size:12.5px">MECS-SDD-001</span></div>

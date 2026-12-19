@@ -210,7 +210,26 @@ html:not(.at-top) .pscroll i { opacity: .26; }
   font: 700 11px/1.25 "Noto Sans", sans-serif; letter-spacing: .16em; text-align: center;
   transform: rotate(-2deg);
 }
-.cover-title { margin: auto 0; padding: 48px 0 38px; }
+.cover-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 36px;
+  align-items: center;
+  margin: auto 0;
+  padding: 36px 0 32px;
+}
+.cover-title { margin: 0; padding: 0; }
+.cover-plate { margin: 0; }
+.cover-plate svg { width: 100%; height: auto; display: block; }
+.cover-plate figcaption {
+  margin-top: 8px;
+  font: 400 10px/1.45 "IBM Plex Mono", monospace;
+  color: var(--ink-2);
+  letter-spacing: 0.04em;
+}
+@media (max-width: 900px) {
+  .cover-body { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 24px 0; }
+}
 .cover-title .cat {
   font: 600 11.5px/1.4 "Noto Sans", sans-serif; letter-spacing: .2em; text-transform: uppercase;
   color: var(--ink-2); margin-bottom: 16px;
