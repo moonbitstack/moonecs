@@ -115,6 +115,10 @@ moon run src/examples/01-ecs-world --target native
 - [Complete API reference](https://moonbitstack.github.io/moonecs/api.html)
 - [Live workbench](https://moonbitstack.github.io/moonecs/bench.html)
 
+## Conformance
+
+CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, and runs a parallel `conformance` job covering `moon prove src/laws` formal invariants, `scripts/verify_ecs_ref.py`, `moon test` conformance suite.
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
