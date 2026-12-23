@@ -1,6 +1,6 @@
 name = "moonbitstack/moonecs"
 
-version = "0.1.4"
+version = "0.2.0"
 
 readme = "README.md"
 
@@ -15,7 +15,9 @@ keywords = [
   "schedule",
   "dag",
   "bevy",
-  "moonbit",
+  "bevy-ecs",
+  "hecs",
+  "flecs",
 ]
 
 description = "Data-driven ECS with generational entities, archetype/sparse storage, required components, ComponentHooks, Observers, ChildOf/Children relations, and conflict-free DAG scheduling."
@@ -23,8 +25,8 @@ description = "Data-driven ECS with generational entities, archetype/sparse stor
 source = "src"
 
 import {
-  "moonbitstack/moonast@0.3.3",
-  "moonbitstack/moongraph@0.3.6",
-  "moonbitstack/moonstl@0.6.1",
-  "moonbitstack/moonsync@0.2.1",
+  "moonbitstack/moonast@0.4.0",
+  "moonbitstack/moongraph@0.4.0",
+  "moonbitstack/moonstl@0.7.0",
+  "moonbitstack/moonsync@0.3.0",
 }
