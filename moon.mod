@@ -1,6 +1,6 @@
 name = "moonbitstack/moonecs"
 
-version = "0.2.1"
+version = "0.2.2"
 
 readme = "README.md"
 
@@ -25,8 +25,8 @@ description = "Data-driven ECS with generational entities, archetype/sparse stor
 source = "src"
 
 import {
-  "moonbitstack/moonast@0.4.0",
-  "moonbitstack/moongraph@0.4.1",
-  "moonbitstack/moonstl@0.7.1",
-  "moonbitstack/moonsync@0.3.1",
+  "moonbitstack/moonast@0.5.0",
+  "moonbitstack/moongraph@0.4.2",
+  "moonbitstack/moonstl@0.7.2",
+  "moonbitstack/moonsync@0.3.2",
 }
