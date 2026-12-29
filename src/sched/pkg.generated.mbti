@@ -2,6 +2,7 @@
 package "moonbitstack/moonecs/sched"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonecs/spec",
   "moonbitstack/moonecs/world",
   "moonbitstack/moongraph",
@@ -13,20 +14,46 @@ import {
 // Errors
 
 // Types and methods
+pub struct PipeStage {
+  name : String
+  access : @spec.AccessSet
+  run_fn : (@world.World) -> Unit
+}
+pub fn PipeStage::new(String, @spec.AccessSet, (@world.World) -> Unit) -> Self
+pub fn PipeStage::pipe(Self, Self) -> Self
+
 pub struct Schedule {
   systems : Array[SystemEntry]
+  set_deps : Map[String, Array[String]]
+  passes : Array[&@spec.SchedulePass]
 }
+pub fn Schedule::add_pass(Self, &@spec.SchedulePass) -> Unit
+pub fn Schedule::add_pipe(Self, PipeStage, after? : Array[String]) -> Unit
 pub fn Schedule::add_system(Self, String, @spec.AccessSet, (@world.World) -> Unit, after? : Array[String]) -> Unit
+pub fn Schedule::add_system_if(Self, String, @spec.AccessSet, (@world.World) -> Bool, (@world.World) -> Unit, after? : Array[String], set_name? : String) -> Unit
 pub fn Schedule::build_waves(Self) -> Array[Array[String]] raise @moongraph.Refused
+pub fn Schedule::check_ambiguities(Self) -> Array[(String, String)]
 pub fn Schedule::new() -> Self
+pub fn Schedule::order_set_after(Self, String, String) -> Unit
 pub fn Schedule::run(Self, @world.World) -> Array[Array[String]] raise @moongraph.Refused
 pub fn Schedule::run_parallel(Self, @world.World, schedule? : @par.ParSchedule, grain? : Int32) -> Array[Array[String]] raise @moongraph.Refused
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) enum ScheduleLabel {
+  Startup
+  FixedUpdate
+  Update
+  PostUpdate
+  Custom(String)
+}
 
 pub struct SystemEntry {
   name : String
   access : @spec.AccessSet
   after : Array[String]
   run_fn : (@world.World) -> Unit
+  condition : ((@world.World) -> Bool)?
+  set_name : String?
 }
 
 // Type aliases

@@ -1,4 +1,8 @@
 import {
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/encoding/utf8",
   "moonbitstack/moonecs/spec",
   "moonbitstack/moonstl/seq",
+  "moonbitstack/moonvar/fixed",
+  "moonbitstack/moonvar/slice",
 }

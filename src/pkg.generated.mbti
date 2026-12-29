@@ -8,7 +8,9 @@ import {
 }
 
 // Values
-pub fn access(reads? : Array[@spec.ComponentId], writes? : Array[@spec.ComponentId]) -> @spec.AccessSet
+pub fn access(reads? : Array[@spec.ComponentId], writes? : Array[@spec.ComponentId], res_reads? : Array[@spec.ResourceId], res_writes? : Array[@spec.ResourceId]) -> @spec.AccessSet
+
+pub fn pair(@spec.RelationId, @spec.Entity) -> @spec.Pair
 
 pub fn schedule() -> @sched.Schedule
 

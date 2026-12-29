@@ -3,20 +3,31 @@ package "moonbitstack/moonecs/spec"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
 }
 
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror EcsError {
+  CyclicRequire(component~ : String)
+  CycleInRelation(child~ : Entity, parent~ : Entity)
+  LimitExceeded(kind~ : String, limit~ : Int32)
+  StaleEntity(entity~ : Entity)
+}
 
 // Types and methods
 #derive(Eq, @debug.Debug)
 pub(all) struct AccessSet {
   reads : Array[ComponentId]
   writes : Array[ComponentId]
+  res_reads : Array[ResourceId]
+  res_writes : Array[ResourceId]
 }
 pub fn AccessSet::conflicts_with(Self, Self) -> Bool
-pub fn AccessSet::new(reads? : Array[ComponentId], writes? : Array[ComponentId]) -> Self
+pub fn AccessSet::merge(Self, Self) -> Self
+pub fn AccessSet::new(reads? : Array[ComponentId], writes? : Array[ComponentId], res_reads? : Array[ResourceId], res_writes? : Array[ResourceId]) -> Self
 
 #derive(Compare, Eq, Hash, @debug.Debug)
 pub(all) struct ComponentId {
@@ -32,6 +43,18 @@ pub(all) struct ComponentMeta {
   default_val : String
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) struct EcsConfig {
+  max_entities : Int32
+  max_components : Int32
+  max_relation_depth : Int32
+  max_command_queue : Int32
+  check_ambiguities : Bool
+}
+pub fn EcsConfig::defaults() -> Self
+pub fn EcsConfig::resolve(config? : Self, max_entities? : Int32, max_components? : Int32, max_relation_depth? : Int32, max_command_queue? : Int32, check_ambiguities? : Bool, wins? : @moonknob.Wins) -> Self
+pub impl @moonknob.Mergeable for EcsConfig
+
 #derive(Compare, Eq, Hash, @debug.Debug)
 pub(all) struct Entity {
   index : Int32
@@ -44,6 +67,33 @@ pub(all) enum HookEvent {
   OnInsert
   OnReplace
   OnRemove
+}
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) struct Pair {
+  relation : RelationId
+  target : Entity
+}
+pub fn Pair::new(RelationId, Entity) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RelationFlags {
+  exclusive : Bool
+  symmetric : Bool
+  transitive : Bool
+  cascade : Bool
+}
+pub fn RelationFlags::child_of() -> Self
+pub fn RelationFlags::none() -> Self
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) struct RelationId {
+  id : Int32
+}
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) struct ResourceId {
+  id : Int32
 }
 
 #derive(Eq, @debug.Debug)
@@ -62,7 +112,17 @@ pub(all) struct Trigger {
 // Type aliases
 
 // Traits
+pub(open) trait AppBuilder {
+  fn register_name(Self, String) -> Unit
+  fn has_plugin(Self, String) -> Bool
+}
+
 pub(open) trait Plugin {
   fn name(Self) -> String
   fn build(Self, Array[String]) -> Unit
+}
+
+pub(open) trait SchedulePass {
+  fn pass_name(Self) -> String
+  fn apply(Self, Array[Array[String]]) -> Array[Array[String]]
 }

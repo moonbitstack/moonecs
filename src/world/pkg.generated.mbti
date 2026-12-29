@@ -2,60 +2,173 @@
 package "moonbitstack/moonecs/world"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonecs/spec",
   "moonbitstack/moonstl/seq",
+  "moonbitstack/moonvar/slice",
 }
 
 // Values
+pub fn mask_key(@seq.BitSet) -> String
 
 // Errors
 
 // Types and methods
+pub struct Archetype {
+  id : Int32
+  mask : @seq.BitSet
+  entities : Array[Int32]
+  entity_rows : Map[Int32, Int32]
+  cols : Map[Int32, Col[String]]
+  add_edges : Map[Int32, Int32]
+  remove_edges : Map[Int32, Int32]
+}
+pub fn Archetype::get_value(Self, Int32, Int32) -> String?
+pub fn Archetype::length(Self) -> Int32
+pub fn Archetype::new(Int32, @seq.BitSet) -> Self
+pub fn Archetype::push_row(Self, Int32, Map[Int32, String]) -> Int32
+pub fn Archetype::set_value(Self, Int32, Int32, String) -> Bool
+pub fn Archetype::swap_remove_row(Self, Int32) -> Map[Int32, String]
+
+pub struct Col[T] {
+  data : Array[T]
+}
+pub fn[T] Col::as_view(Self[T]) -> ArrayView[T]
+pub fn[T] Col::get(Self[T], Int32) -> T?
+pub fn[T] Col::length(Self[T]) -> Int32
+pub fn[T] Col::new() -> Self[T]
+pub fn[T] Col::push(Self[T], T) -> Unit
+pub fn[T] Col::set(Self[T], Int32, T) -> Bool
+pub fn[T] Col::swap_remove(Self[T], Int32) -> T?
+
 pub(all) enum Command {
   SetComponent(@spec.Entity, @spec.ComponentId, String)
+  RemoveComponent(@spec.Entity, @spec.ComponentId)
   Despawn(@spec.Entity)
+  DespawnRecursive(@spec.Entity)
+  AddPair(@spec.Entity, @spec.Pair)
+  RemovePair(@spec.Entity, @spec.Pair)
 }
 
+pub struct CommandQueue {
+  items : Array[Command]
+}
+pub fn CommandQueue::length(Self) -> Int32
+pub fn CommandQueue::new() -> Self
+pub fn CommandQueue::push(Self, Command) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct QueryFilter {
+  with_comps : Array[@spec.ComponentId]
+  without_comps : Array[@spec.ComponentId]
+  changed_after : Int32
+}
+pub fn QueryFilter::new(with_comps? : Array[@spec.ComponentId], without_comps? : Array[@spec.ComponentId], changed_after? : Int32) -> Self
+
+pub struct SparseSet[T] {
+  page_size : Int32
+  pages : Array[Array[Int32]]
+  dense_entities : Array[Int32]
+  dense_values : Array[T]
+}
+pub fn[T] SparseSet::contains(Self[T], Int32) -> Bool
+pub fn[T] SparseSet::entities(Self[T]) -> ArrayView[Int32]
+pub fn[T] SparseSet::get(Self[T], Int32) -> T?
+pub fn[T] SparseSet::insert(Self[T], Int32, T) -> Bool
+pub fn[T] SparseSet::length(Self[T]) -> Int32
+pub fn[T] SparseSet::new(page_size? : Int32) -> Self[T]
+pub fn[T] SparseSet::remove(Self[T], Int32) -> T?
+pub fn[T] SparseSet::values(Self[T]) -> ArrayView[T]
+
 pub struct World {
+  config : @spec.EcsConfig
   generations : Array[Int32]
   alive : Array[Bool]
   free_list : Array[Int32]
   components : Array[@spec.ComponentMeta]
   masks : Map[Int32, @seq.BitSet]
-  data : Map[Int32, Map[Int32, String]]
+  archetypes : Array[Archetype]
+  archetype_by_key : Map[String, Int32]
+  entity_arch : Map[Int32, Int32]
+  sparse : Map[Int32, SparseSet[String]]
+  added_tick : Map[Int32, Map[Int32, Int32]]
   changed_tick : Map[Int32, Map[Int32, Int32]]
-  parents : Map[Int32, @spec.Entity]
-  children : Map[Int32, Array[@spec.Entity]]
+  removed_tick : Map[Int32, Map[Int32, Int32]]
+  relations : Array[@spec.RelationFlags]
+  relation_names : Array[String]
+  rel_out : Map[Int32, Map[Int32, Array[@spec.Entity]]]
+  rel_in : Map[Int32, Map[Int32, Array[@spec.Entity]]]
+  child_of_id : @spec.RelationId
   hooks : Map[Int32, Array[(@spec.Entity, @spec.HookEvent) -> Unit]]
   observers : Array[(String, (@spec.Trigger) -> Unit)]
+  comp_observers : Map[Int32, Array[(String, (@spec.Trigger) -> Unit)]]
+  entity_observers : Map[Int32, Array[(String, (@spec.Trigger) -> Unit)]]
+  resources : Map[Int32, String]
+  res_tick : Map[Int32, Int32]
+  res_names : Array[String]
+  mut ev_curr : Map[String, Array[String]]
+  mut ev_prev : Map[String, Array[String]]
   commands : Array[Command]
   event_log : Array[String]
   mut tick : Int32
+  mut frame : Int32
 }
+pub fn World::add_pair(Self, @spec.Entity, @spec.Pair) -> Unit
+pub fn World::added_since(Self, @spec.Entity, @spec.ComponentId, Int32) -> Bool
 pub fn World::advance_tick(Self) -> Int32
+pub fn World::ancestors_of(Self, @spec.Entity, relation? : @spec.RelationId) -> Array[@spec.Entity]
 pub fn World::changed_since(Self, @spec.Entity, @spec.ComponentId, Int32) -> Bool
+pub fn World::child_of_relation(Self) -> @spec.RelationId
 pub fn World::children_of(Self, @spec.Entity) -> Array[@spec.Entity]
+pub fn World::descendants_of(Self, @spec.Entity, relation? : @spec.RelationId) -> Array[@spec.Entity]
 pub fn World::despawn(Self, @spec.Entity) -> Unit
+pub fn World::despawn_recursive(Self, @spec.Entity) -> Unit
 pub fn World::flush(Self) -> Unit
 pub fn World::get(Self, @spec.Entity, @spec.ComponentId) -> String?
 #alias("_[_]")
 pub fn World::get_at(Self, (@spec.Entity, @spec.ComponentId)) -> String?
+pub fn World::get_resource(Self, @spec.ResourceId) -> String?
 pub fn World::has(Self, @spec.Entity, @spec.ComponentId) -> Bool
+pub fn World::has_resource(Self, @spec.ResourceId) -> Bool
 pub fn World::insert(Self, @spec.Entity, @spec.ComponentId, String) -> Unit
+pub fn World::insert_resource(Self, @spec.ResourceId, String) -> Unit
 pub fn World::is_alive(Self, @spec.Entity) -> Bool
+pub fn World::merge_queue(Self, CommandQueue) -> Unit
 pub fn World::new() -> Self
 pub fn World::observe(Self, String, (@spec.Trigger) -> Unit) -> Unit
+pub fn World::observe_component(Self, @spec.ComponentId, String, (@spec.Trigger) -> Unit) -> Unit
+pub fn World::observe_entity(Self, @spec.Entity, String, (@spec.Trigger) -> Unit) -> Unit
 pub fn World::on_hook(Self, @spec.ComponentId, (@spec.Entity, @spec.HookEvent) -> Unit) -> Unit
 pub fn World::parent_of(Self, @spec.Entity) -> @spec.Entity?
+pub fn World::query(Self, QueryFilter) -> Array[@spec.Entity]
 pub fn World::query1(Self, @spec.ComponentId) -> Array[@spec.Entity]
 pub fn World::queue(Self, Command) -> Unit
+pub fn World::read_events(Self, String) -> Array[String]
 pub fn World::register_component(Self, String, storage? : @spec.StorageKind, required? : Array[@spec.ComponentId], default_val? : String) -> @spec.ComponentId
+pub fn World::register_component_checked(Self, String, storage? : @spec.StorageKind, required? : Array[@spec.ComponentId], default_val? : String) -> @spec.ComponentId raise @spec.EcsError
+pub fn World::register_relation(Self, String, flags? : @spec.RelationFlags) -> @spec.RelationId
+pub fn World::register_resource(Self, String, initial? : String) -> @spec.ResourceId
 pub fn World::remove(Self, @spec.Entity, @spec.ComponentId) -> Unit
+pub fn World::remove_pair(Self, @spec.Entity, @spec.Pair) -> Unit
+pub fn World::remove_resource(Self, @spec.ResourceId) -> Unit
+pub fn World::removed_since(Self, @spec.Entity, @spec.ComponentId, Int32) -> Bool
+pub fn World::resource_changed_since(Self, @spec.ResourceId, Int32) -> Bool
+pub fn World::restore(Self, Bytes) -> Unit raise @slice.Refused
+pub fn World::send_event(Self, String, String) -> Unit
 #alias("_[_]=_")
 pub fn World::set_at(Self, (@spec.Entity, @spec.ComponentId), String) -> Unit
 pub fn World::set_parent(Self, @spec.Entity, @spec.Entity) -> Unit
+pub fn World::set_parent_checked(Self, @spec.Entity, @spec.Entity) -> Unit raise @spec.EcsError
+pub fn World::snapshot(Self) -> Bytes
+pub fn World::sources_of(Self, @spec.Entity, @spec.RelationId) -> Array[@spec.Entity]
 #callsite(autofill(loc))
 pub fn World::spawn(Self, loc~ : SourceLoc) -> @spec.Entity
+#callsite(autofill(loc))
+pub fn World::spawn_checked(Self, loc~ : SourceLoc) -> @spec.Entity raise @spec.EcsError
+pub fn World::targets_of(Self, @spec.Entity, @spec.RelationId) -> Array[@spec.Entity]
+pub fn World::trigger_targets(Self, @spec.ComponentId, @spec.HookEvent, Array[@spec.Entity]) -> Unit
+pub fn World::update_events(Self) -> Unit
+pub fn World::with_config(@spec.EcsConfig) -> Self
 
 // Type aliases
 

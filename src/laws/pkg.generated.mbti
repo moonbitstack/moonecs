@@ -2,15 +2,31 @@
 package "moonbitstack/moonecs/laws"
 
 // Values
-pub fn law_archetype_count_nonneg(Int32) -> Bool
+pub fn law_archetype_count_nonneg(Int32, Int32) -> Bool
+
+pub fn law_conflict_symmetric(Bool, Bool, Bool, Bool) -> Bool
 
 pub fn law_entity_gen_monotone(Int32) -> Bool
 
+pub fn law_event_window_retention(Int32, Int32) -> Bool
+
+pub fn law_exclusive_outdegree_one(Int32) -> Bool
+
+pub fn law_insert_hook_before_obs(Int32, Int32, Int32) -> Bool
+
 pub fn law_relation_parent_not_self(Int32, Int32) -> Bool
+
+pub fn law_remove_obs_before_hook(Int32, Int32) -> Bool
 
 pub fn law_schedule_wave_bound(Int32, Int32) -> Bool
 
 pub fn law_slot_index_valid(Int32, Int32) -> Bool
+
+pub fn law_slot_reuse_distinct(Int32, Int32) -> Bool
+
+pub fn law_swap_remove_bounds(Int32, Int32) -> Bool
+
+pub fn law_wave_disjoint_writes(Bool, Bool, Bool, Bool) -> Bool
 
 // Errors
 
