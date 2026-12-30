@@ -1,0 +1,57 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonecs/cmd/ecs"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonecs/spec",
+}
+
+// Values
+pub fn component_metas(EcsModule) -> Result[Array[@spec.ComponentMeta], String]
+
+pub fn emit_mbt(String, String) -> Result[String, String]
+
+pub fn emit_module(EcsModule) -> Result[String, String]
+
+pub fn scan(String, String) -> Result[EcsModule, String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct ComponentSpec {
+  type_name : String
+  name : String
+  storage : @spec.StorageKind
+  required : Array[String]
+  default_val : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EcsModule {
+  components : Array[ComponentSpec]
+  systems : Array[SystemSpec]
+  events : Array[EventSpec]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EventSpec {
+  type_name : String
+  name : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SystemSpec {
+  func_name : String
+  name : String
+  reads : Array[String]
+  writes : Array[String]
+  res_reads : Array[String]
+  res_writes : Array[String]
+  after : Array[String]
+  set_name : String?
+}
+
+// Type aliases
+
+// Traits

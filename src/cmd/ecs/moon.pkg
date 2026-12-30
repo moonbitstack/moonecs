@@ -1,0 +1,11 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonast/attr",
+  "moonbitstack/moonast/gen",
+  "moonbitstack/moonecs/spec",
+}
+
+import {
+  "moonbitstack/moonecs/sched",
+  "moonbitstack/moonecs/world",
+} for "test"
